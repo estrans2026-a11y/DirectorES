@@ -52,3 +52,16 @@ Settings → **Connectors** → увімкнути **Meta Ads** і **Google Driv
 | Передача між агентами | вручну, копіюванням | HQ сам викликає агентів |
 | Оновлення бази знань | вручну, завантаженням файлів | автоматично, з комітами в git |
 | Зручність | телефон, браузер | сесія Claude Code |
+
+## Створені чати Claude Code (2026-11-27, тег `es-trans`)
+| Чат | Session ID |
+|---|---|
+| 00 — HQ / Director | session_01B8c9G6knQuWnXv2jBBo4B2 |
+| 01 — Ads Analysis | session_01B8c9G7iG94e3ZMSCPpoHaS |
+| 02 — Ads Strategy & Drafts | session_01B8c9G6pMjL9ECZXm8FyDPY |
+| 03 — Social Media | session_01B8c9G8ia2dJM8tk7LedqWu |
+| 04 — Design | session_01B8c9G7NENyGN6oEm53hfvq |
+| 05 — Video Editing | session_01B8c9G7HwfUjXgYuZrXBsgy |
+| 06 — Performance Review | session_01B8c9G7mvevXrM1DfmMziZz |
+
+Усі працюють на гілці `claude/stoic-lamport-ufsd4c` (спільна база знань). Перед роботою кожен чат робить `git pull`.
