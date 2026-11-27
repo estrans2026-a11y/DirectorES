@@ -1,0 +1,16 @@
+# Creative Brief
+- **Platform / placement:**
+- **Format / dimensions:**
+- **Objective:**
+- **Audience:**
+- **Message:**
+- **CTA:**
+- **Concept:**
+- **Hierarchy:** (1 → 2 → 3)
+- **Layout:**
+- **Visual direction / references:**
+- **Copy on design:**
+- **Imagery:** (наявні assets / потрібно зняти)
+- **Safe areas:**
+- **Variants:** (що відрізняється)
+- **Brand kit:** unknown, якщо не надано
