@@ -6,7 +6,7 @@
 | Gmail MCP | Читання, драфти, надсилання листів, вкладення | estrans2026@ (~12 листів; листів від Instagram/Meta немає) | Надсилання — тільки з погодженням | Підключено, перевірено 2026-11-27 |
 | Google Drive / Docs / Calendar | Файли, документи, календар | — | Зміни — з погодженням | Доступні в сесії, не налаштовано |
 | Instagram channel plugin (riasistemas) | Нові коментарі та DM через webhook (з моменту підключення, без історії); відповіді | Потрібні Meta App, System User token (`instagram_basic`, `instagram_manage_messages`), App Review для DM, постійний HTTPS-тунель | Відповіді клієнтам — лише з погодженням | **Не налаштовано**: немає `INSTAGRAM_ACCESS_TOKEN`. У хмарній сесії не рекомендовано, бо webhook потребує постійного сервера |
-| Google Drive + Sheets (MCP) | Читання/створення файлів і таблиць | Drive власника | Зміни — з погодженням | Підключено 2026-11-27. Створено **CRM лідів**: https://docs.google.com/spreadsheets/d/1PgTmIACg0pA0AcscZPuRZE4ishFJEBh12DXa6f3xro8/edit |
+| Google Drive + Sheets (MCP) | Читання/створення файлів і таблиць | Drive власника | Зміни — з погодженням | Підключено 2026-11-27. Створено Google Sheet-CRM (застаріла, замінена артефактом https://claude.ai/artifact/66mwC3w6YcuDJ55BDNo5j1) |
 | Canva, Figma, Posty (соцпостинг) | — | — | — | Сконфігуровано, але **не підключились** (мережеві обмеження середовища) |
 
 ## Аналіз якості лідів з Direct (рішення 2026-11-27)
