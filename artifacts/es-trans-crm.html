@@ -174,6 +174,7 @@ h3.sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(
         <div class="panel"><h2>Від розмови до бронювання</h2><div id="funnel"></div><p class="note" id="funnelNote"></p></div>
         <div class="panel"><h2>Швидкість і нагадування</h2><div id="speed"></div></div>
         <div class="panel"><h2>Чому втрачаємо</h2><div id="lost"></div></div>
+        <div class="panel"><h2>Нецільові звернення</h2><div id="junk"></div></div>
       </div>
     </div>
   </section>
@@ -264,6 +265,7 @@ h3.sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(
       <div class="field"><label for="f_next">Наступний follow-up</label><input id="f_next" name="nextFollowUp" type="date"></div>
       <div class="field"><label for="f_price">Озвучена ціна, $</label><input id="f_price" name="price" type="number" min="0" inputmode="decimal"></div>
       <div class="field full"><label for="f_lost">Причина втрати</label><select id="f_lost" name="lostReason"></select></div>
+      <div class="field full"><label for="f_tag">Мітка «Нецільовий»: чому</label><select id="f_tag" name="tag"></select></div>
       <div class="field full"><label for="f_notes">Нотатки</label><textarea id="f_notes" name="notes"></textarea></div>
     </form>
     <h3 class="sub">Комунікація</h3>
@@ -283,10 +285,11 @@ h3.sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const STATUSES=[["Новий","Написав, ми ще не відповіли","Відповісти протягом 15 хв"],["Уточнюємо","Відповіли, збираємо маршрут, дату, пасажирів","Отримати всі деталі й озвучити ціну"],["Ціну озвучено","Клієнт отримав ціну","Нагадати через 1 день"],["Follow-up","Нагадали, чекаємо рішення","Наступне нагадування за стандартом"],["Бронювання","Погодився: договір або передоплата","Підтвердити деталі за день до поїздки"],["Втрачено","Відмовився або зник після 3 нагадувань","Вказати причину"],["Нецільовий","Не наш маршрут, спам, не клієнт","—"]];
+const STATUSES=[["Новий","Написав, ми ще не відповіли","Відповісти протягом 15 хв"],["Уточнюємо","Відповіли, збираємо маршрут, дату, пасажирів","Отримати всі деталі й озвучити ціну"],["Ціну озвучено","Клієнт отримав ціну","Нагадати через 1 день"],["Follow-up","Нагадали, чекаємо рішення","Наступне нагадування за стандартом"],["Бронювання","Погодився: договір або передоплата","Підтвердити деталі за день до поїздки"],["Втрачено","Відмовився або зник після 3 нагадувань","Вказати причину"],["Нецільовий","Не клієнт на трансфер: водій шукає роботу, шукає місце / групову поїздку, внутрішній маршрут, вендор, спам","Поставити мітку «чому»"]];
 const CHANNELS=["Instagram Direct","Лід (Meta)","Facebook Messenger","Телефон / Viber / Telegram","Email","Рекомендація","Партнер","⚠️ уточнити"];
 const SOURCES=["Ретаргет+","інст/дірект/холодна/інт+широка/07.10.26","інст/дірект/холодна/інт+широка/07.10.26 – копія","Молдова-Україна/tof/inst/sms","[лід форма] залучення бізнес клієнтів","Органіка","⚠️ уточнити"];
 const LOST=["","Дорого","Не той маршрут / дата","Не відповів після ціни","Просто питав / обрав інше","Ми не відповіли вчасно","Немає вільного авто"];
+const TAGS=["","Водій шукає роботу","Шукає місце / групову поїздку","Внутрішній маршрут по Україні","Вендор / B2B / партнер","Спам / особисте / реакції","Інфо-питання без поїздки"];
 const CLOSED=new Set(["Бронювання","Втрачено","Нецільовий"]);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -316,7 +319,8 @@ function showTab(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.se
 try{const t=localStorage.getItem("estrans-tab");if(t)showTab(t)}catch(e){}
 
 function fillSelect(el,opts,keep){el.innerHTML=(keep||"")+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}
-fillSelect($("#f_status"),STATUSES.map(s=>s[0]));fillSelect($("#f_channel"),CHANNELS);fillSelect($("#f_source"),SOURCES);fillSelect($("#f_lost"),LOST);
+fillSelect($("#f_status"),STATUSES.map(s=>s[0]));fillSelect($("#f_channel"),CHANNELS);fillSelect($("#f_source"),SOURCES);fillSelect($("#f_lost"),LOST);fillSelect($("#f_tag"),TAGS);
+$("#fStatus").insertAdjacentHTML("afterend",'<select id="fTag" aria-label="Мітка нецільового"><option value="">Усі мітки</option>'+TAGS.filter(Boolean).map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("")+'</select>');
 fillSelect($("#fStatus"),STATUSES.map(s=>s[0]),'<option value="">Усі статуси</option>');
 $("#fSource").innerHTML='<option value="">Усі кампанії</option>'+SOURCES.map(s=>`<option value="${esc(s)}">${esc(shortCamp(s))}</option>`).join("");
 $("#refStatus").innerHTML=STATUSES.map(s=>`<dt>${esc(s[0])}</dt><dd>${esc(s[1])}. Далі: ${esc(s[2])}</dd>`).join("");
@@ -362,23 +366,27 @@ function renderOverview(){
   const by={};leads.filter(l=>l.status==="Втрачено").forEach(l=>{const r=l.lostReason||"Не вказано";by[r]=(by[r]||0)+1});
   const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]), lm=Math.max(1,...ent.map(e=>e[1]));
   $("#lost").innerHTML=ent.length?ent.map(e=>`<div class="frow"><span>${esc(e[0])}</span><div class="fbar"><span style="width:${(e[1]/lm*100).toFixed(1)}%"></span></div><span class="fval num">${e[1]}</span></div>`).join(""):'<p class="note" style="margin:0">Втрачених лідів ще немає. Закриваючи лід як «Втрачено», вкажіть причину.</p>';
+
+  const jb={};leads.filter(l=>l.status==="Нецільовий").forEach(l=>{const r=l.tag||"Без мітки";jb[r]=(jb[r]||0)+1});
+  const je=Object.entries(jb).sort((a,b)=>b[1]-a[1]), jm=Math.max(1,...je.map(e=>e[1]));
+  $("#junk").innerHTML=je.length?je.map(e=>`<div class="frow"><span>${esc(e[0])}</span><div class="fbar"><span style="width:${(e[1]/jm*100).toFixed(1)}%"></span></div><span class="fval num">${e[1]}</span></div>`).join("")+'<p class="note">Не рахуються як втрачені клієнти. Мітку ставить кнопка «Нецільовий» у картці.</p>':'<p class="note" style="margin:0">Нецільових звернень ще немає.</p>';
 }
 
-["#q","#fStatus","#fFlag","#fSource"].forEach(s=>$(s).addEventListener("input",renderLeads));
+["#q","#fStatus","#fFlag","#fSource","#fTag"].forEach(s=>$(s).addEventListener("input",renderLeads));
 function renderLeads(){
-  const q=$("#q").value.trim().toLowerCase(), st=$("#fStatus").value, ff=$("#fFlag").value, fs=$("#fSource").value;
+  const q=$("#q").value.trim().toLowerCase(), st=$("#fStatus").value, ff=$("#fFlag").value, fs=$("#fSource").value, ft=$("#fTag").value;
   const rows=allRows();
   $("#cntLeads").textContent=rows.length;
   const list=rows.filter(l=>{const f=flag(l);
-    if(st&&l.status!==st)return false; if(fs&&l.source!==fs)return false;
+    if(st&&l.status!==st)return false; if(fs&&l.source!==fs)return false; if(ft&&l.tag!==ft)return false;
     if(ff==="open"&&(f.k==="done"||f.k==="new"))return false;
     if(ff&&ff!=="open"&&f.k!==ff)return false;
-    if(q){const h=[l.id,l.client,l.from,l.to,l.notes,l.source,shortCamp(l.source),l.lastActionNote].join(" ").toLowerCase();if(!h.includes(q))return false}
+    if(q){const h=[l.id,l.client,l.from,l.to,l.notes,l.source,shortCamp(l.source),l.lastActionNote,l.tag].join(" ").toLowerCase();if(!h.includes(q))return false}
     return true;}).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.id).localeCompare(String(a.id)));
   if(!list.length){$("#rows").innerHTML=`<tr><td colspan="12" class="empty">${rows.length?"Нічого не знайдено за цими фільтрами.":"Лідів ще немає. Натисніть «+ Новий лід»."}</td></tr>`;}
   else $("#rows").innerHTML=list.map(l=>{const f=flag(l);
     if(l._virtual) return `<tr class="click virtual" data-bid="${esc(l._bid)}"><td><span class="pill p-new">Не розібрано</span></td><td class="num">${esc(l._bid)}</td><td class="num">${esc(l.date)}</td><td>— знайти в Direct</td><td>—</td><td>—</td><td>—</td><td class="r">—</td><td class="r">—</td><td>Внести дані клієнта</td><td class="r">—</td><td>${esc(shortCamp(l.source))}</td></tr>`;
-    return `<tr class="click" data-doc="${esc(l._doc)}"><td><span class="pill ${pill[f.k]}">${esc(f.t)}</span></td><td class="num">${esc(l.id)}</td><td class="num">${esc(l.date)}</td><td>${esc(l.client||"—")}</td><td>${esc(l.from||"?")} → ${esc(l.to||"?")}</td><td class="num">${esc(l.tripDate||"—")}</td><td>${esc(l.status)}</td><td class="r num">${l.firstReplyMin===""||l.firstReplyMin==null?"—":esc(l.firstReplyMin)}</td><td class="r num">${esc(l.followUps||0)}</td><td>${esc(l.lastActionNote||"—")}</td><td class="r num">${l.price?fmt(l.price):"—"}</td><td>${esc(shortCamp(l.source))}</td></tr>`}).join("");
+    return `<tr class="click" data-doc="${esc(l._doc)}"><td><span class="pill ${pill[f.k]}">${esc(f.t)}</span></td><td class="num">${esc(l.id)}</td><td class="num">${esc(l.date)}</td><td>${esc(l.client||"—")}</td><td>${esc(l.from||"?")} → ${esc(l.to||"?")}</td><td class="num">${esc(l.tripDate||"—")}</td><td>${esc(l.status)}${l.status==="Нецільовий"&&l.tag?` <span class="pill p-idle">${esc(l.tag)}</span>`:""}</td><td class="r num">${l.firstReplyMin===""||l.firstReplyMin==null?"—":esc(l.firstReplyMin)}</td><td class="r num">${esc(l.followUps||0)}</td><td>${esc(l.lastActionNote||"—")}</td><td class="r num">${l.price?fmt(l.price):"—"}</td><td>${esc(shortCamp(l.source))}</td></tr>`}).join("");
   $("#rows").querySelectorAll("tr[data-doc]").forEach(tr=>tr.addEventListener("click",()=>openLead(tr.dataset.doc)));
   $("#rows").querySelectorAll("tr[data-bid]").forEach(tr=>tr.addEventListener("click",()=>openBacklog(tr.dataset.bid)));
   $("#leadsNote").textContent=backlog?`Рядки «Не розібрано» — розмови, які Meta порахувала з реклами (${backlog.source}). Відкрийте рядок, внесіть дані з Direct і збережіть — він стане повноцінним лідом.`:"";
@@ -432,7 +440,7 @@ $("#quick").addEventListener("click",e=>{const b=e.target.closest("button[data-q
   if(q==="follow"){F("status").value="Follow-up";const n=fu+1;F("nextFollowUp").value=n>=3?"":addDays(n===1?3:7);addLog("Нагадали ("+n+")");if(n>=3)toast("Це 3-тє нагадування. Якщо клієнт мовчить, закрийте як «Втрачено»")}
   if(q==="booked"){F("status").value="Бронювання";F("nextFollowUp").value="";addLog("Бронювання підтверджено")}
   if(q==="lost"){F("status").value="Втрачено";F("nextFollowUp").value="";addLog("Закрито: втрачено");F("lostReason").focus()}
-  if(q==="junk"){F("status").value="Нецільовий";F("nextFollowUp").value="";addLog("Нецільовий запит")}
+  if(q==="junk"){F("status").value="Нецільовий";F("nextFollowUp").value="";addLog("Нецільовий запит"+(F("tag").value?": "+F("tag").value:""));if(!F("tag").value){F("tag").focus();toast("Оберіть мітку: чому нецільовий")}}
 });
 $("#dDelete").addEventListener("click",()=>{$("#delConfirm").hidden=false});
 $("#dDeleteYes").addEventListener("click",async()=>{if(!db||!editing)return;try{await db.collection("leads").doc(editing).delete();toast("Лід видалено");closeLead()}catch(e){toast("Не вдалося видалити ("+(e.code||"помилка")+")")}});
@@ -440,6 +448,8 @@ $("#dSave").addEventListener("click",async()=>{
   if(!db){toast("Сховище недоступне в цьому перегляді");return}
   const d={};$("#leadForm").querySelectorAll("[name]").forEach(el=>{d[el.name]=el.value.trim()});
   if(!d.id){toast("Вкажіть ID ліда");return}
+  if(d.status!=="Нецільовий")d.tag="";
+  const prev=editing?leads.find(x=>x._doc===editing):null; if(prev&&prev.importedFrom)d.importedFrom=prev.importedFrom;
   d.firstReplyMin=d.firstReplyMin===""?"":Number(d.firstReplyMin);d.price=d.price===""?"":Number(d.price);
   d.log=editLog;d.followUps=editLog.filter(e=>/нагад|follow/i.test(e.text)).length;
   const last=editLog.slice(-1)[0];d.lastActionDate=last?last.date:"";d.lastActionNote=last?last.text:"";
