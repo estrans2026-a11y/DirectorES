@@ -1,0 +1,342 @@
+{
+ "U1_avtobus_ne_potriben": {
+  "dur": 21.46,
+  "shots": [
+   {
+    "clip": "09",
+    "file": "A_0001C299A261129_1544205L_CANON.MP4",
+    "in": 16.2,
+    "out": 18.4
+   },
+   {
+    "clip": "13",
+    "file": "A_0001C303A261129_154626PH_CANON.MP4",
+    "in": 9.2,
+    "out": 11.4
+   },
+   {
+    "clip": "17",
+    "file": "A_0001C307A261129_155304U1_CANON.MP4",
+    "in": 8.0,
+    "out": 10.5
+   },
+   {
+    "clip": "36",
+    "file": "A_0001C326A261129_164903J9_CANON.MP4",
+    "in": 1.2,
+    "out": 3.2
+   },
+   {
+    "clip": "34",
+    "file": "A_0001C324A261129_164334NS_CANON.MP4",
+    "in": 9.0,
+    "out": 12.0
+   },
+   {
+    "clip": "48",
+    "file": "A_0001C338A261129_170639X0_CANON.MP4",
+    "in": 10.3,
+    "out": 12.8
+   },
+   {
+    "clip": "51",
+    "file": "A_0001C341A261129_170933N8_CANON.MP4",
+    "in": 0.8,
+    "out": 3.2
+   },
+   {
+    "clip": "59",
+    "file": "A_0001C349A261129_171650R3_CANON.MP4",
+    "in": 14.2,
+    "out": 16.4
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.4,
+    "out": 2.8
+   }
+  ]
+ },
+ "U3_svyata_v_mashyni": {
+  "dur": 16.06,
+  "shots": [
+   {
+    "clip": "49",
+    "file": "A_0001C339A261129_170856Q7_CANON.MP4",
+    "in": 5.0,
+    "out": 7.6
+   },
+   {
+    "clip": "66",
+    "file": "A_0001C356A261129_171946D4_CANON.MP4",
+    "in": 4.0,
+    "out": 6.5
+   },
+   {
+    "clip": "72",
+    "file": "A_0001C363A261129_17231971_CANON.MP4",
+    "in": 0.2,
+    "out": 3.0
+   },
+   {
+    "clip": "46",
+    "file": "A_0001C334A261129_165356FC_CANON.MP4",
+    "in": 0.2,
+    "out": 3.0
+   },
+   {
+    "clip": "73",
+    "file": "A_0001C364A261129_172345Y9_CANON.MP4",
+    "in": 22.0,
+    "out": 24.6
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.3,
+    "out": 3.0
+   }
+  ]
+ },
+ "U4_planuyete_svyata": {
+  "dur": 14.74,
+  "shots": [
+   {
+    "clip": "21",
+    "file": "A_0001C311A261129_160127C5_CANON.MP4",
+    "in": 1.0,
+    "out": 4.0
+   },
+   {
+    "clip": "20",
+    "file": "A_0001C310A261129_160049QO_CANON.MP4",
+    "in": 8.5,
+    "out": 11.5
+   },
+   {
+    "clip": "18",
+    "file": "A_0001C308A261129_155953QH_CANON.MP4",
+    "in": 12.0,
+    "out": 14.8
+   },
+   {
+    "clip": "51",
+    "file": "A_0001C341A261129_170933N8_CANON.MP4",
+    "in": 0.6,
+    "out": 3.6
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.3,
+    "out": 3.2
+   }
+  ]
+ },
+ "U5_rik_pochynayetsya_z_dorohy_CHASTKOVO": {
+  "dur": 14.94,
+  "shots": [
+   {
+    "clip": "35",
+    "file": "A_0001C325A261129_1647153R_CANON.MP4",
+    "in": 0.2,
+    "out": 3.0
+   },
+   {
+    "clip": "48",
+    "file": "A_0001C338A261129_170639X0_CANON.MP4",
+    "in": 10.0,
+    "out": 13.5
+   },
+   {
+    "clip": "50",
+    "file": "A_0001C340A261129_170918OC_CANON.MP4",
+    "in": 1.2,
+    "out": 4.0
+   },
+   {
+    "clip": "60",
+    "file": "A_0001C350A261129_171745HL_CANON.MP4",
+    "in": 2.0,
+    "out": 5.0
+   },
+   {
+    "clip": "46",
+    "file": "A_0001C334A261129_165356FC_CANON.MP4",
+    "in": 0.2,
+    "out": 3.0
+   }
+  ]
+ },
+ "M1_vstyhnit_dodomu": {
+  "dur": 24.82,
+  "shots": [
+   {
+    "clip": "49",
+    "file": "A_0001C339A261129_170856Q7_CANON.MP4",
+    "in": 4.8,
+    "out": 7.4
+   },
+   {
+    "clip": "48",
+    "file": "A_0001C338A261129_170639X0_CANON.MP4",
+    "in": 9.8,
+    "out": 12.8
+   },
+   {
+    "clip": "51",
+    "file": "A_0001C341A261129_170933N8_CANON.MP4",
+    "in": 0.8,
+    "out": 3.2
+   },
+   {
+    "clip": "66",
+    "file": "A_0001C356A261129_171946D4_CANON.MP4",
+    "in": 4.2,
+    "out": 6.6
+   },
+   {
+    "clip": "59",
+    "file": "A_0001C349A261129_171650R3_CANON.MP4",
+    "in": 5.2,
+    "out": 7.8
+   },
+   {
+    "clip": "73",
+    "file": "A_0001C364A261129_172345Y9_CANON.MP4",
+    "in": 22.2,
+    "out": 24.8
+   },
+   {
+    "clip": "77",
+    "file": "A_0001C368A261129_172651QO_CANON.MP4",
+    "in": 7.2,
+    "out": 9.4
+   },
+   {
+    "clip": "76",
+    "file": "A_0001C367A261129_172616QX_CANON.MP4",
+    "in": 0.0,
+    "out": 4.4
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.4,
+    "out": 3.0
+   }
+  ]
+ },
+ "M2_tato_chekaye": {
+  "dur": 16.78,
+  "shots": [
+   {
+    "clip": "29",
+    "file": "A_0001C319A261129_162619JQ_CANON.MP4",
+    "in": 2.0,
+    "out": 5.5
+   },
+   {
+    "clip": "64",
+    "file": "A_0001C354A261129_17185876_CANON.MP4",
+    "in": 7.0,
+    "out": 10.0
+   },
+   {
+    "clip": "75",
+    "file": "A_0001C366A261129_172610QH_CANON.MP4",
+    "in": 0.0,
+    "out": 3.0
+   },
+   {
+    "clip": "76",
+    "file": "A_0001C367A261129_172616QX_CANON.MP4",
+    "in": 0.0,
+    "out": 4.5
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.3,
+    "out": 3.0
+   }
+  ]
+ },
+ "M3_zaberemo_v_moldovi": {
+  "dur": 19.38,
+  "shots": [
+   {
+    "clip": "49",
+    "file": "A_0001C339A261129_170856Q7_CANON.MP4",
+    "in": 4.5,
+    "out": 7.6
+   },
+   {
+    "clip": "20",
+    "file": "A_0001C310A261129_160049QO_CANON.MP4",
+    "in": 9.0,
+    "out": 12.6
+   },
+   {
+    "clip": "48",
+    "file": "A_0001C338A261129_170639X0_CANON.MP4",
+    "in": 10.0,
+    "out": 13.0
+   },
+   {
+    "clip": "51",
+    "file": "A_0001C341A261129_170933N8_CANON.MP4",
+    "in": 0.6,
+    "out": 3.0
+   },
+   {
+    "clip": "77",
+    "file": "A_0001C368A261129_172651QO_CANON.MP4",
+    "in": 8.0,
+    "out": 11.5
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.3,
+    "out": 4.0
+   }
+  ]
+ },
+ "M4_yidete_do_ridnykh_CHASTKOVO": {
+  "dur": 14.74,
+  "shots": [
+   {
+    "clip": "53",
+    "file": "A_0001C343A261129_1711395L_CANON.MP4",
+    "in": 0.5,
+    "out": 3.5
+   },
+   {
+    "clip": "18",
+    "file": "A_0001C308A261129_155953QH_CANON.MP4",
+    "in": 12.0,
+    "out": 14.8
+   },
+   {
+    "clip": "20",
+    "file": "A_0001C310A261129_160049QO_CANON.MP4",
+    "in": 9.0,
+    "out": 12.0
+   },
+   {
+    "clip": "66",
+    "file": "A_0001C356A261129_171946D4_CANON.MP4",
+    "in": 4.0,
+    "out": 7.0
+   },
+   {
+    "clip": "31",
+    "file": "A_0001C321A261129_16420652_CANON.MP4",
+    "in": 0.3,
+    "out": 3.2
+   }
+  ]
+ }
+}
