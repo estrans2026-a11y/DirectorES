@@ -381,7 +381,7 @@ function renderLeads(){
     if(st&&l.status!==st)return false; if(fs&&l.source!==fs)return false; if(ft&&l.tag!==ft)return false;
     if(ff==="open"&&(f.k==="done"||f.k==="new"))return false;
     if(ff&&ff!=="open"&&f.k!==ff)return false;
-    if(q){const h=[l.id,l.client,l.from,l.to,l.notes,l.source,shortCamp(l.source),l.lastActionNote,l.tag].join(" ").toLowerCase();if(!h.includes(q))return false}
+    if(q){const h=[l.id,l.client,l.from,l.to,l.notes,l.source,shortCamp(l.source),l.lastActionNote,l.tag,l.instagram].join(" ").toLowerCase();if(!h.includes(q))return false}
     return true;}).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.id).localeCompare(String(a.id)));
   if(!list.length){$("#rows").innerHTML=`<tr><td colspan="12" class="empty">${rows.length?"Нічого не знайдено за цими фільтрами.":"Лідів ще немає. Натисніть «+ Новий лід»."}</td></tr>`;}
   else $("#rows").innerHTML=list.map(l=>{const f=flag(l);
@@ -429,7 +429,7 @@ function closeLead(){$("#scrim").hidden=true;$("#drawer").hidden=true;editing=nu
 $("#dClose").addEventListener("click",closeLead);$("#scrim").addEventListener("click",closeLead);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#drawer").hidden)closeLead()});
 $("#addLead").addEventListener("click",()=>openLead(null));
-function nextId(){const n=leads.map(l=>parseInt(String(l.id).replace(/\D/g,""),10)).filter(n=>!isNaN(n));return "L-"+String((n.length?Math.max(...n):0)+1).padStart(3,"0")}
+function nextId(){const n=leads.filter(l=>/^L-\d+$/.test(String(l.id))).map(l=>parseInt(String(l.id).replace(/\D/g,""),10)).filter(n=>!isNaN(n));return "L-"+String((n.length?Math.max(...n):0)+1).padStart(3,"0")}
 function renderLog(){$("#log").innerHTML=editLog.length?editLog.map(e=>`<li><span class="d">${esc(e.date)}</span><br>${esc(e.text)}</li>`).join(""):'<li class="note" style="margin:0">Подій ще немає.</li>'}
 function addLog(text){editLog.push({date:$("#logDate").value||today(),text});renderLog()}
 $("#logAdd").addEventListener("click",()=>{const t=$("#logText").value.trim();if(!t)return;addLog(t);$("#logText").value=""});
