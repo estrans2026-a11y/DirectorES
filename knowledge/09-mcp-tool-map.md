@@ -48,3 +48,10 @@
 ## Google Drive конектор — ліміт завантаження (перевірено 2026-12-01)
 - create_file: файл за посиланням до 10 МБ, але кожен виклик конектора обмежений ~4,2 МБ (≈3,1 МБ вмісту файлу). Відео-драфти через конектор не завантажити → власник завантажує вручну або потрібен інший інструмент (tool escalation).
 - Папка драфтів: Materials / December 2026 / drafts — https://drive.google.com/drive/folders/1gc7aFLNtsMEYFLfk7MZ7G7xGqilqBPGi
+
+## Музика для реклами — доступність джерел (перевірено 2026-12-01, агент 05)
+- **Mixkit** (mixkit.co, assets.mixkit.co) — ✅ доступний із середовища; категорія Christmas — 31 трек (MP3).
+- Ліцензія: Mixkit Stock Music Free License — за описом Mixkit і сторонніми оглядами дозволяє комерційне використання, зокрема рекламу в соцмережах, без атрибуції. ⚠️ Повний текст ліцензії на сайті підвантажується скриптом, автоматично прочитати не вдалося — підтвердити на https://mixkit.co/license/ перед запуском.
+- Pixabay — ❌ 403 (блокує автоматичні запити). Uppbeat — 429. Free Music Archive — доступний (ліцензії різні для кожного треку, CC; не обрано).
+- Meta Sound Collection — лише вручну через акаунт Facebook.
+- Кандидати (прев'ю надіслано власнику): Mixkit #985 Christmas Lullaby, #866 Christmas Stars, #926 Christmas Away from Home, #867 December Treats, #93 Tinsel and Mistletoe, #862 Christmas Gifts, #916 See You Next Christmas, #1073 Our Journey.
