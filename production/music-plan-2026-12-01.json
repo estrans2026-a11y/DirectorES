@@ -1,0 +1,62 @@
+{
+ "V1A_H1_do-aeroportu": {
+  "track": "mixkit_866_Christmas-Stars.mp3",
+  "music_offset_s": 0,
+  "vo_bed_offset_s": 19
+ },
+ "V1A_H2_dlia-mam": {
+  "track": "mixkit_867_December-Treats.mp3",
+  "music_offset_s": 0,
+  "vo_bed_offset_s": 0
+ },
+ "V1A_H3_bez-stresu": {
+  "track": "mixkit_916_See-You-Next-Christmas.mp3",
+  "music_offset_s": 0,
+  "vo_bed_offset_s": 0
+ },
+ "V1A_H4_avtobus": {
+  "track": "mixkit_944_Christmas-Is-For-Kids!.mp3",
+  "music_offset_s": 82,
+  "vo_bed_offset_s": 78
+ },
+ "V1A_H5_z-dorohy": {
+  "track": "mixkit_862_Christmas-Gifts.mp3",
+  "music_offset_s": 91,
+  "vo_bed_offset_s": 89
+ },
+ "V1A_H6_znaiomo": {
+  "track": "mixkit_1005_Make-some-Noise-this-Christmas!.mp3",
+  "music_offset_s": 4,
+  "vo_bed_offset_s": 2
+ },
+ "V2B_H1_znaiomo": {
+  "track": "mixkit_985_Christmas-Lullaby.mp3",
+  "music_offset_s": 82,
+  "vo_bed_offset_s": 0
+ },
+ "V2B_H2_tato-chekaie": {
+  "track": "mixkit_1106_Love-Will-Find-A-Way.mp3",
+  "music_offset_s": 72,
+  "vo_bed_offset_s": 72
+ },
+ "V2B_H3_do-rizdva": {
+  "track": "mixkit_505_Golden-Freezer.mp3",
+  "music_offset_s": 29,
+  "vo_bed_offset_s": 29
+ },
+ "V2B_H4_avtobusom": {
+  "track": "mixkit_691_Holidays-2.mp3",
+  "music_offset_s": 40,
+  "vo_bed_offset_s": 40
+ },
+ "V2B_H5_mam-tato": {
+  "track": "mixkit_93_Tinsel-and-Mistletoe.mp3",
+  "music_offset_s": 1,
+  "vo_bed_offset_s": 1
+ },
+ "V2B_H6_dlia-mam": {
+  "track": "mixkit_926_Christmas-Away-from-Home.mp3",
+  "music_offset_s": 12,
+  "vo_bed_offset_s": 12
+ }
+}

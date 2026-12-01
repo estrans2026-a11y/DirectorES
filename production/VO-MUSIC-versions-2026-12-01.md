@@ -18,3 +18,23 @@
 ## Розбіжності (рішення власника)
 - V2B: голос каже хук H1 («Двоє дітей…») у всіх шести VO-версіях.
 - V1A: голос каже «Діти у кріслах» (множина), у MUSIC-версії текст «Дитяче крісло» (однина, погоджено).
+
+## Оновлення: окремий трек для кожного креативу (за рішенням власника)
+| Креатив | Трек Mixkit |
+|---|---|
+| V1A H1 | #866 Christmas Stars |
+| V1A H2 | #867 December Treats |
+| V1A H3 | #916 See You Next Christmas |
+| V1A H4 | #944 Christmas Is For Kids! |
+| V1A H5 | #862 Christmas Gifts |
+| V1A H6 | #1005 Make some Noise this Christmas! |
+| V2B H1 | #985 Christmas Lullaby |
+| V2B H2 | #1106 Love Will Find A Way |
+| V2B H3 | #505 Golden Freezer |
+| V2B H4 | #691 Holidays 2 |
+| V2B H5 | #93 Tinsel and Mistletoe |
+| V2B H6 | #926 Christmas Away from Home |
+Той самий трек — під голосом у VO-версії відповідного хука. Відкинуто через можливий вокал: #924 Years of Tears, #1021 Christmas Jokes, #579 How. Офсети: production/music-plan-2026-12-01.json.
+
+## Дозапис хуків (очікується)
+VO-версії H2–H6 чекають на дозапис голосових хуків (10 фраз); поки в них голосовий хук H1.
