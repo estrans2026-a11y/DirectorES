@@ -191,8 +191,15 @@ def build(hook_id):
     os.makedirs(OUT, exist_ok=True); tmp = f'{OUT}/_{hook_id}'; os.makedirs(tmp, exist_ok=True)
     blocks = [(0.0, 1.75, 'hook', HOOKS[hook_id])] + BODY
     ins, filt, report, last = [], [], [], '0:v'
-    for j, (a, b, kind, text) in enumerate(blocks):
-        img, y, x0, sc, ov = place_block(kind, text, a, b)
+    starts = T.shot_starts(KEY) if KEY in json.load(open('/home/user/footage/tools/spec5.json')) else []
+    exp = []
+    for (a, b, kind, text) in blocks:
+        r = place_block(kind, text, a, b)
+        if r[4] == 0 or not starts:
+            exp.append((a, b, kind, text, r)); continue
+        for (a2, b2) in T.split_by_shots(a, b, starts):           # no common safe spot: place per shot
+            exp.append((a2, b2, kind, text, place_block(kind, text, a2, b2)))
+    for j, (a, b, kind, text, (img, y, x0, sc, ov)) in enumerate(exp):
         p = f'{tmp}/b{j}.png'; img.save(p)
         report.append(dict(t=[a, b], text=text, y=y, x=x0, scale=sc, head_overlap_px=ov))
         ins += ['-loop', '1', '-t', f'{b-a:.2f}', '-i', p]; n = len(ins)//6; d = b-a
