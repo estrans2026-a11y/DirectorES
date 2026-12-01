@@ -29,8 +29,9 @@ def wav(path, a, ch=1):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ac', str(ch), '-c:a', 'pcm_s24le', path], input=a.astype(np.float32).tobytes(), check=True)
 log = {}
 for v, P in PLAN.items():
-    vo = load(f'/home/user/footage/vo/vo_{v}_n.wav')
     for h, tid in P['hooks'].items():
+        pv = f'/home/user/footage/vo/vo_{v}_{h}_n.wav'
+        vo = load(pv if os.path.exists(pv) else f'/home/user/footage/vo/vo_{v}_n.wav')
         tp = track(tid)
         # MUSIC version
         off = best_offset(tp, P['dur'], P['key']); d = P['dur']; k = P['key']

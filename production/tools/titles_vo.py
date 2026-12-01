@@ -22,10 +22,16 @@ B.OUTRO_T = round(t+spec[-1]['outro_at'], 2)
 B.BODY = [(a, b, 'title', txt) for a, b, txt in C['caps']]
 B.OUT = '/home/user/footage/final10/_vo_video'
 hooks = sys.argv[2:] or list(B.HOOKS)
+import os
 for h in hooks:
+    pc = f'/home/user/footage/vo/captions_{v}_{h}.json'
+    if os.path.exists(pc):                       # own recorded voice hook
+        Ch = json.load(open(pc)); B.BODY = [(a, b, 'title', txt) for a, b, txt in Ch['caps']]; B.HOOK_END = Ch['hook_end']
+    else:
+        B.BODY = [(a, b, 'title', txt) for a, b, txt in C['caps']]; B.HOOK_END = 1.75
     B.build(h)
     name = B.NAME.format(h)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{B.OUT}/{name}.mp4', '-i', f'/home/user/footage/vo/mix_vo_{v}.wav',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{B.OUT}/{name}.mp4', '-i', f'/home/user/footage/vo/mix_vo_{v}.wav' if not os.path.exists(pc) else f'/home/user/footage/vo/vomix_{v}_{h}.wav',
                     '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart',
                     f'/home/user/footage/final10/{name}.mp4'], check=True)
     print('muxed', name, flush=True)

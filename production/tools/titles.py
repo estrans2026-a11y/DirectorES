@@ -18,6 +18,7 @@ OUT = '/home/user/footage/final7'
 WHITE = (246, 244, 242)
 TRACK = -0.04
 X0, Y_MIN, Y_MAX = 84, 230, 1250
+PREFER_BOTTOM = False
 MARGIN = 36
 
 K1 = 'Україна — Молдова (аеропорт)'
@@ -147,10 +148,12 @@ def head_mask(path, t0, t1):
 def place(mask, bh, bw):
     best = None
     for x0 in (X0, W-X0-bw):
-        for y in range(Y_MIN, Y_MAX-bh+1, 10):
+        ys = range(Y_MIN, Y_MAX-bh+1, 10)
+        for y in (reversed(ys) if PREFER_BOTTOM else ys):
             ov = int(mask[y:y+bh, max(x0-20,0):min(x0+bw+20,W)].sum())
             if best is None or ov < best[0]: best = (ov, y, x0)
             if ov == 0: return y, x0, 0
+    if best is None: return Y_MIN, X0, 10**9      # block taller than the zone
     return best[1], best[2], best[0]
 
 LADDER = [(1250, 1.0), (1250, 0.9), (1420, 1.0), (1420, 0.9), (1250, 0.8), (1420, 0.8), (1480, 0.8), (1480, 0.7)]

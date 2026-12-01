@@ -30,5 +30,6 @@ B.BODY = [
  (18.1, 20.3, 'title', 'Дорога до аеропорту — частина свята, а не стрес'),
 ]
 B.OUT = '/home/user/footage/final9'
+B.HEADER = 'Трансфери з України до аеропорту Кишинева 🇲🇩'
 if __name__ == '__main__':
     for h in (sys.argv[1:] or B.HOOKS): B.build(h)

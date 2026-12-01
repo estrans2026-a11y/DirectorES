@@ -32,6 +32,12 @@ BODY = [
 OUTRO_T = 18.8
 OUTRO_DIR = 'Молдова 🇲🇩 → Україна 🇺🇦'
 NAME = 'ES_Dec2026_V2B_Tato-chekaie_{}_9x16'
+HEADER = 'Трансфери з аеропорту Кишинева до України 🇺🇦'          # persistent top title (owner 01.12); when set, hook + captions go to the bottom zone
+HEADER_Y = 292          # Meta Reels safe zone: top 14% (269 px) stays free
+BAR = 430
+HOOK_END = 1.75
+SAFE_BOTTOM = 1245      # bottom 35% (from y≈1248) stays free of text
+BAR_RANGES = []        # shots where the header would touch a head -> brand bar + video pushed down
 TOP_HALF = [(960, 1.0), (960, 0.9), (960, 0.8)]          # doc: upper half of the frame
 FALLBACK = [(1250, 1.0), (1250, 0.9), (1420, 0.9), (1480, 0.8), (1480, 0.7)]   # only if heads leave no room
 
@@ -160,11 +166,23 @@ def render_hook(text, scale, x0):
     img.alpha_composite(t_img, (0, off))
     return img, bh+off, bw
 
+def in_bar(a, b):
+    return any(a >= r0-0.01 and b <= r1+0.01 for r0, r1 in BAR_RANGES)
+
 def place_block(kind, text, a, b):
     mask = T.head_mask(SRC, a, b)
-    for ladder in (TOP_HALF, FALLBACK):
-        for ymax, sc in ladder:
-            T.Y_MAX = ymax
+    if in_bar(a, b):
+        sh = np.zeros_like(mask); sh[BAR:] = mask[:-BAR]; sh[:BAR] = True; mask = sh
+    T.PREFER_BOTTOM = bool(HEADER)
+    if HEADER:
+        if kind == 'hook': kind = 'title'
+        base = 0.92 if a < 0.5 else 0.76
+        ladders = ([(SAFE_BOTTOM, base, 900), (SAFE_BOTTOM, max(0.6, base*0.9), 900)], [(SAFE_BOTTOM, max(0.6, base*0.9), 470), (SAFE_BOTTOM, 0.6, 470)])   # never below 60 %: else tall bar
+    else:
+        ladders = ([(y, s_, 230) for y, s_ in TOP_HALF], [(y, s_, 230) for y, s_ in FALLBACK])
+    for ladder in ladders:
+        for ymax, sc, ymin in ladder:
+            T.Y_MAX = ymax; T.Y_MIN = ymin
             if kind == 'bubble':
                 _, bh, bw = render_bubble(text, sc, T.X0)
             else:
@@ -176,6 +194,23 @@ def place_block(kind, text, a, b):
                 return img, y, x0, sc, 0
     img = {'bubble': render_bubble, 'hook': render_hook}.get(kind, render_title)(text, 0.7, T.X0)[0]
     return img, y, x0, 0.7, ov
+
+def render_header(text):
+    f = T.font('Manrope-ExtraBold.ttf', 52); bpx = 104; gap = 26
+    lines = wrap(text, f, W-2*T.X0-bpx-gap); lh = 62; bh = max(bpx, lh*len(lines))
+    img = Image.new('RGBA', (W, 230+bh+140), (0, 0, 0, 0))
+    g = Image.new('L', (1, img.height)); 
+    for y in range(img.height): g.putpixel((0, y), int(150*max(0, 1-y/img.height)**1.3))
+    sh = Image.new('RGBA', img.size, (8, 8, 10, 0)); sh.putalpha(g.resize(img.size)); img = Image.alpha_composite(img, sh)
+    y0 = HEADER_Y
+    b = BADGE.resize((bpx, bpx), Image.LANCZOS); img.alpha_composite(b, (T.X0, y0+(bh-bpx)//2))
+    txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); shd = ImageDraw.Draw(Image.new('RGBA', img.size))
+    sd = Image.new('RGBA', img.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sd)
+    ty = y0+(bh-lh*len(lines))//2
+    for l in lines:
+        draw_rich(txt, ds, (T.X0+bpx+gap, ty), l, f, T.WHITE); ty += lh
+    img = Image.alpha_composite(img, sd.filter(ImageFilter.GaussianBlur(6)))
+    return Image.alpha_composite(img, txt), (y0, y0+bh, T.X0, T.X0+bpx+gap+int(max(measure(l, f) for l in lines)))
 
 def centered_rich(text, fontname, size):
     f = T.font(fontname, size); bw = int(measure(text, f))
@@ -189,8 +224,37 @@ def centered(text, fontname, size):
 
 def build(hook_id):
     os.makedirs(OUT, exist_ok=True); tmp = f'{OUT}/_{hook_id}'; os.makedirs(tmp, exist_ok=True)
-    blocks = [(0.0, 1.75, 'hook', HOOKS[hook_id])] + BODY
+    blocks = [(0.0, HOOK_END, 'hook', HOOKS[hook_id])] + BODY
     ins, filt, report, last = [], [], [], '0:v'
+    if HEADER:
+        himg, (hy0, hy1, hx0, hx1) = render_header(HEADER); hp = f'{tmp}/header.png'; himg.save(hp)
+        BAR_RANGES.clear(); st = T.shot_starts(KEY); hov = 0
+        for i in range(len(st)-1):
+            a0, b0 = st[i], min(st[i+1], OUTRO_T+0.35)
+            if a0 >= OUTRO_T: break
+            m = T.head_mask(SRC, a0+0.05, max(a0+0.1, b0-0.05))
+            clip = json.load(open('/home/user/footage/tools/spec5.json'))[KEY][i]['clip']
+            if clip == '29': continue                               # table shot: no people (nutcracker false positive)
+            if int(m[hy0:hy1, hx0:hx1].sum()) > 20000: BAR_RANGES.append((a0, b0))   # bar only when faces really sit under the header (owner 01.12)
+        en = '+'.join(f'between(t,{r0:.3f},{r1:.3f})' for r0, r1 in BAR_RANGES) or '0'
+        filt.append(f"[0:v]split=2[base][sh];[sh]crop=1080:{1920-BAR}:0:0,pad=1080:1920:0:{BAR}:color=0x141417[barv];[base][barv]overlay=0:0:enable='{en}'[vb]")
+        cuts = sorted({x for r in BAR_RANGES for x in r})
+        nb = []
+        for (a, b, kind, text) in blocks:
+            edges = [a]+[c for c in cuts if a+0.05 < c < b-0.05]+[b]
+            parts = [[edges[i], edges[i+1]] for i in range(len(edges)-1)]
+            while len(parts) > 1 and min(p[1]-p[0] for p in parts) < 0.45:     # fold slivers into a neighbour
+                i = min(range(len(parts)), key=lambda k: parts[k][1]-parts[k][0])
+                if i > 0: parts[i-1][1] = parts[i][1]
+                else: parts[1][0] = parts[0][0]
+                parts.pop(i)
+            nb += [(p0, p1, kind, text) for p0, p1 in parts]
+        blocks = nb
+        he = OUTRO_T+0.35
+        ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', hp]; n = len(ins)//6
+        filt.append(f'[{n}:v]format=rgba,fade=out:st={he-0.45:.2f}:d=0.45:alpha=1[hdr]')
+        filt.append(f"[vb][hdr]overlay=x=0:y=0:eof_action=pass:enable='lte(t,{he:.2f})'[vh]"); last = 'vh'
+        report.append(dict(t=[0, round(he, 2)], text='HEADER (bar shots: %s)' % [(round(a, 1), round(b, 1)) for a, b in BAR_RANGES], y=hy0, x=hx0, scale=1.0, head_overlap_px=0))
     starts = T.shot_starts(KEY) if KEY in json.load(open('/home/user/footage/tools/spec5.json')) else []
     exp = []
     for (a, b, kind, text) in blocks:
@@ -199,13 +263,33 @@ def build(hook_id):
             exp.append((a, b, kind, text, r)); continue
         for (a2, b2) in T.split_by_shots(a, b, starts):           # no common safe spot: place per shot
             exp.append((a2, b2, kind, text, place_block(kind, text, a2, b2)))
+    if HEADER:
+        # close-ups with no head-free room: tall brand bar (video pushed down TALL px), caption sits on the bar
+        TALL = 640; tall = []
+        for i, (a, b, kind, text, r) in enumerate(exp):
+            if r[4] == 0: continue
+            for sc in (0.7, 0.64, 0.6):
+                if kind == 'bubble': img, bh, bw = render_bubble(text, sc, T.X0)
+                else: img, bh, bw = render_title(text, sc, T.X0)
+                if bh <= TALL-440-24: break
+            exp[i] = (a, b, kind, text, (img, 440+(TALL-440-bh)//2-6, T.X0, sc, 0)); tall.append((a, b))
+        if tall:
+            en2 = '+'.join(f'between(t,{r0:.3f},{r1:.3f})' for r0, r1 in tall)
+            filt[0] = filt[0].replace('[0:v]split=2[base][sh];', f"[0:v]split=3[base][sh][sh2];[sh2]crop=1080:{1920-TALL}:0:0,pad=1080:1920:0:{TALL}:color=0x141417[tallv];") \
+                             .replace("[vb]", "[vb0];[vb0][tallv]overlay=0:0:enable='" + en2 + "'[vb]")
+            report.append(dict(t=None, text='TALL BAR: %s' % [(round(a, 1), round(b, 1)) for a, b in tall], y=0, x=0, scale=1, head_overlap_px=0))
     for j, (a, b, kind, text, (img, y, x0, sc, ov)) in enumerate(exp):
+        bb = img.getbbox(); img = img.crop(bb)                    # animate only the text block
         p = f'{tmp}/b{j}.png'; img.save(p)
         report.append(dict(t=[a, b], text=text, y=y, x=x0, scale=sc, head_overlap_px=ov))
         ins += ['-loop', '1', '-t', f'{b-a:.2f}', '-i', p]; n = len(ins)//6; d = b-a
-        pop = "+if(lt(t-%.2f,0.3),18*(1-(t-%.2f)/0.3),0)" % (a, a)
-        filt.append(f'[{n}:v]format=rgba,fade=in:st=0:d=0.25:alpha=1,fade=out:st={d-0.2:.2f}:d=0.2:alpha=1,setpts=PTS+{a:.2f}/TB[o{j}]')
-        filt.append(f"[{last}][o{j}]overlay=x=0:y='{y-50}{pop}':eof_action=pass:enable='between(t,{a:.2f},{b:.2f})'[v{j}]")
+        cx = bb[0]+img.width/2; cy = y-50+bb[1]+img.height/2
+        # simple pop-in: scale 0.88 -> 1 (ease-out cubic, 0.3 s) + fade + 14 px rise; fade-out 0.2 s
+        sc_e = "(0.88+0.12*(1-pow(1-min(1,t/0.3),3)))"
+        filt.append(f"[{n}:v]format=rgba,scale=w='trunc(iw*{sc_e}/2)*2':h=-2:eval=frame,fade=in:st=0:d=0.22:alpha=1,"
+                    f"fade=out:st={max(0,d-0.2):.2f}:d={min(0.2,d/2):.2f}:alpha=1,setpts=PTS+{a:.2f}/TB[o{j}]")
+        rise = f"+14*(1-pow(1-min(1,max(0,t-{a:.2f})/0.3),3))*-1+14"
+        filt.append(f"[{last}][o{j}]overlay=x='{cx:.1f}-w/2':y='{cy:.1f}-h/2{rise}':eof_action=pass:enable='between(t,{a:.2f},{b:.2f})'[v{j}]")
         last = f'v{j}'
     # outro: direction above the logo, CTA below
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', SRC], capture_output=True, text=True).stdout)
