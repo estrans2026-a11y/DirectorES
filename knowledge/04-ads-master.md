@@ -19,7 +19,7 @@
 - Бронювання в Meta не відстежуються → потрібен ручний облік lead-to-booking.
 
 ## Можливі партнерські канали
-- **Booking.com Taxi (постачальник трансферів)** — 2026-12-01 підготовлено драфт листа в Gmail (не надіслано). Публічного email команди постачальників не знайдено; канали: форма https://portal.taxi.booking.com/become-a-partner, форма Supply Partner Inquiry на rentalcars.com/contact (Booking.com Transport Ltd, Manchester, №05179829), Partner Support через extranet. ⚠️ Перед поданням підтвердити юр. статус і страховку.
+- **Booking.com Taxi (постачальник трансферів)** — 2026-12-01 підготовлено драфт листа в Gmail (не надіслано). Публічного email команди постачальників не знайдено; канали: форма https://portal.taxis.booking.com/become-a-partner (стара адреса portal.taxi.booking.com не працює; актуальну взято з футера booking.com/taxi 2026-12-01), форма Supply Partner Inquiry на rentalcars.com/contact (Booking.com Transport Ltd, Manchester, №05179829), Partner Support через extranet. ⚠️ Перед поданням підтвердити юр. статус і страховку.
 - Travel Professional Group (туроператор, UA): 2026-11-10 надіслано договір про співпрацю №184756. Статус — **можливий партнер, не підтверджено** (Софія, 2026-11-27). Окремим каналом продажів поки не рахувати.
 
 ## Розмови по кампаніях, 90 днів (Meta Ads MCP, вивантажено 2026-11-27)
