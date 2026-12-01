@@ -30,6 +30,8 @@ BODY = [
  (16.7, 18.6, 'title', 'Цього Різдва — разом 🎄'),
 ]
 OUTRO_T = 18.8
+OUTRO_DIR = 'Молдова 🇲🇩 → Україна 🇺🇦'
+NAME = 'ES_Dec2026_V2B_Tato-chekaie_{}_9x16'
 TOP_HALF = [(960, 1.0), (960, 0.9), (960, 0.8)]          # doc: upper half of the frame
 FALLBACK = [(1250, 1.0), (1250, 0.9), (1420, 0.9), (1480, 0.8), (1480, 0.7)]   # only if heads leave no room
 
@@ -89,7 +91,12 @@ def wrap(text, f, maxw):
         t = (cur+' '+w_).strip()
         if measure(t, f) <= maxw or not cur: cur = t
         else: lines.append(cur); cur = w_
-    lines.append(cur); return [l.replace('\u00a0', ' ') for l in lines]
+    lines.append(cur)
+    # no single-word last line: pull one word down from the previous line (if it fits)
+    if len(lines) > 1 and ' ' not in lines[-1] and lines[-2].count(' ') >= 2:
+        head, tail = lines[-2].rsplit(' ', 1)
+        if measure(tail+' '+lines[-1], f) <= maxw: lines[-2], lines[-1] = head, tail+' '+lines[-1]
+    return [l.replace('\u00a0', ' ') for l in lines]
 
 def emoji_img(e, size):
     im = Image.new('RGBA', (140, 140), (0, 0, 0, 0))
@@ -196,14 +203,14 @@ def build(hook_id):
     # outro: direction above the logo, CTA below
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', SRC], capture_output=True, text=True).stdout)
     ca, cb = OUTRO_T+0.8, dur-0.75
-    for k, (img, ytop) in enumerate(((centered_rich('Молдова 🇲🇩 → Україна 🇺🇦', 'Manrope-ExtraBold.ttf', 64), int(H*0.46)-75-130-50),
+    for k, (img, ytop) in enumerate(((centered_rich(OUTRO_DIR, 'Manrope-ExtraBold.ttf', 64), int(H*0.46)-75-130-50),
                                     (centered('Напишіть нам — забронюємо святкову дату', 'Manrope-SemiBold.ttf', 44), int(H*0.46)+75+40-50))):
         p = f'{tmp}/out{k}.png'; img.save(p)
         ins += ['-loop', '1', '-t', f'{cb-ca:.2f}', '-i', p]; n = len(ins)//6
         filt.append(f'[{n}:v]format=rgba,fade=in:st=0:d=0.35:alpha=1,fade=out:st={cb-ca-0.3:.2f}:d=0.3:alpha=1,setpts=PTS+{ca:.2f}/TB[c{k}]')
         nxt = 'vout' if k == 1 else 'vc0'
         filt.append(f"[{last}][c{k}]overlay=x=0:y={ytop}:eof_action=pass:enable='between(t,{ca:.2f},{cb:.2f})'[{nxt}]"); last = nxt
-    name = f'ES_Dec2026_V2B_Tato-chekaie_{hook_id}_9x16'
+    name = NAME.format(hook_id)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, *ins, '-filter_complex', ';'.join(filt), '-map', '[vout]',
                     '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
                     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-an', '-movflags', '+faststart', f'{OUT}/{name}.mp4'], check=True)
