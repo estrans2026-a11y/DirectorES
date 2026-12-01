@@ -164,7 +164,7 @@ def frames(s):
         yield i, n, f
     p.stdout.close(); p.wait()
 
-def render(name, shots, outdir='/home/user/footage/final5', T=0.4):
+def render(name, shots, outdir='/home/user/footage/final6', T=0.4):
     os.makedirs(outdir, exist_ok=True)
     tn = int(round(T*FPS))
     mov, mp4 = f'{outdir}/{name}_master_prores.mov', f'{outdir}/{name}_video.mp4'
