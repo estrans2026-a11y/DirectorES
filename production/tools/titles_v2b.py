@@ -92,6 +92,7 @@ def glue(text):
 def wrap(text, f, maxw):
     if '\n' in text:
         return [l for part in text.split('\n') for l in wrap(part, f, maxw)]
+    text = text.replace(' — ', '\u00a0— ').replace(' – ', '\u00a0– ')        # dash never starts a line
     words = glue(text).split(' '); lines = []; cur = ''
     for w_ in words:
         t = (cur+' '+w_).strip()
@@ -192,15 +193,15 @@ def place_block(kind, text, a, b):
             if ov == 0:
                 img = {'bubble': render_bubble, 'hook': render_hook}.get(kind, render_title)(text, sc, x0)[0]
                 return img, y, x0, sc, 0
-    img = {'bubble': render_bubble, 'hook': render_hook}.get(kind, render_title)(text, 0.7, T.X0)[0]
-    return img, y, x0, 0.7, ov
+    img = {'bubble': render_bubble, 'hook': render_hook}.get(kind, render_title)(text, sc, x0)[0]
+    return img, y, x0, sc, ov
 
 def render_header(text):
     f = T.font('Manrope-ExtraBold.ttf', 52); bpx = 104; gap = 26
     lines = wrap(text, f, W-2*T.X0-bpx-gap); lh = 62; bh = max(bpx, lh*len(lines))
-    img = Image.new('RGBA', (W, 230+bh+140), (0, 0, 0, 0))
-    g = Image.new('L', (1, img.height)); 
-    for y in range(img.height): g.putpixel((0, y), int(150*max(0, 1-y/img.height)**1.3))
+    img = Image.new('RGBA', (W, 640), (0, 0, 0, 0))
+    g = Image.new('L', (1, img.height))
+    for y in range(img.height): g.putpixel((0, y), int(255*max(0, 1-y/img.height)**0.9))   # 100 % -> 0 % (owner 01.12: no solid bars)
     sh = Image.new('RGBA', img.size, (8, 8, 10, 0)); sh.putalpha(g.resize(img.size)); img = Image.alpha_composite(img, sh)
     y0 = HEADER_Y
     b = BADGE.resize((bpx, bpx), Image.LANCZOS); img.alpha_composite(b, (T.X0, y0+(bh-bpx)//2))
@@ -235,7 +236,7 @@ def build(hook_id):
             m = T.head_mask(SRC, a0+0.05, max(a0+0.1, b0-0.05))
             clip = json.load(open('/home/user/footage/tools/spec5.json'))[KEY][i]['clip']
             if clip == '29': continue                               # table shot: no people (nutcracker false positive)
-            if int(m[hy0:hy1, hx0:hx1].sum()) > 20000: BAR_RANGES.append((a0, b0))   # bar only when faces really sit under the header (owner 01.12)
+            pass                                                   # owner 01.12: no solid bars at all, only gradient   # bar only when faces really sit under the header (owner 01.12)
         en = '+'.join(f'between(t,{r0:.3f},{r1:.3f})' for r0, r1 in BAR_RANGES) or '0'
         filt.append(f"[0:v]split=2[base][sh];[sh]crop=1080:{1920-BAR}:0:0,pad=1080:1920:0:{BAR}:color=0x141417[barv];[base][barv]overlay=0:0:enable='{en}'[vb]")
         cuts = sorted({x for r in BAR_RANGES for x in r})
@@ -253,8 +254,14 @@ def build(hook_id):
         he = OUTRO_T+0.35
         ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', hp]; n = len(ins)//6
         filt.append(f'[{n}:v]format=rgba,fade=out:st={he-0.45:.2f}:d=0.45:alpha=1[hdr]')
-        filt.append(f"[vb][hdr]overlay=x=0:y=0:eof_action=pass:enable='lte(t,{he:.2f})'[vh]"); last = 'vh'
-        report.append(dict(t=[0, round(he, 2)], text='HEADER (bar shots: %s)' % [(round(a, 1), round(b, 1)) for a, b in BAR_RANGES], y=hy0, x=hx0, scale=1.0, head_overlap_px=0))
+        filt.append(f"[vb][hdr]overlay=x=0:y=0:eof_action=pass:enable='lte(t,{he:.2f})'[vh0]")
+        gb = Image.new('L', (1, 1020))
+        for yy in range(1020): gb.putpixel((0, yy), int(255*(yy/1019)**1.1))
+        bot = Image.new('RGBA', (W, 1020), (0, 0, 0, 0)); bot.putalpha(gb.resize((W, 1020))); bp = f'{tmp}/bottom.png'; bot.save(bp)
+        ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', bp]; n = len(ins)//6
+        filt.append(f'[{n}:v]format=rgba,fade=out:st={he-0.45:.2f}:d=0.45:alpha=1[bot]')
+        filt.append(f"[vh0][bot]overlay=x=0:y=900:eof_action=pass:enable='lte(t,{he:.2f})'[vh]"); last = 'vh'
+        report.append(dict(t=[0, round(he, 2)], text='HEADER (gradient, no bars)', y=hy0, x=hx0, scale=1.0, head_overlap_px=0))
     starts = T.shot_starts(KEY) if KEY in json.load(open('/home/user/footage/tools/spec5.json')) else []
     exp = []
     for (a, b, kind, text) in blocks:
@@ -263,21 +270,6 @@ def build(hook_id):
             exp.append((a, b, kind, text, r)); continue
         for (a2, b2) in T.split_by_shots(a, b, starts):           # no common safe spot: place per shot
             exp.append((a2, b2, kind, text, place_block(kind, text, a2, b2)))
-    if HEADER:
-        # close-ups with no head-free room: tall brand bar (video pushed down TALL px), caption sits on the bar
-        TALL = 640; tall = []
-        for i, (a, b, kind, text, r) in enumerate(exp):
-            if r[4] == 0: continue
-            for sc in (0.7, 0.64, 0.6):
-                if kind == 'bubble': img, bh, bw = render_bubble(text, sc, T.X0)
-                else: img, bh, bw = render_title(text, sc, T.X0)
-                if bh <= TALL-440-24: break
-            exp[i] = (a, b, kind, text, (img, 440+(TALL-440-bh)//2-6, T.X0, sc, 0)); tall.append((a, b))
-        if tall:
-            en2 = '+'.join(f'between(t,{r0:.3f},{r1:.3f})' for r0, r1 in tall)
-            filt[0] = filt[0].replace('[0:v]split=2[base][sh];', f"[0:v]split=3[base][sh][sh2];[sh2]crop=1080:{1920-TALL}:0:0,pad=1080:1920:0:{TALL}:color=0x141417[tallv];") \
-                             .replace("[vb]", "[vb0];[vb0][tallv]overlay=0:0:enable='" + en2 + "'[vb]")
-            report.append(dict(t=None, text='TALL BAR: %s' % [(round(a, 1), round(b, 1)) for a, b in tall], y=0, x=0, scale=1, head_overlap_px=0))
     for j, (a, b, kind, text, (img, y, x0, sc, ov)) in enumerate(exp):
         bb = img.getbbox(); img = img.crop(bb)                    # animate only the text block
         p = f'{tmp}/b{j}.png'; img.save(p)
