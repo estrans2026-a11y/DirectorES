@@ -25,7 +25,7 @@ BODY = [
  (3.9, 5.7, 'bubble', 'Тату, ми вже їдемо ❤️'),
  (5.9, 7.9, 'title', 'Діти сміються, а не плачуть від втоми'),
  (8.05, 9.7, 'title', 'А вдома тато вже накриває на стіл…'),
- (9.9, 11.85, 'title', 'Молдова → Україна — прямо до дверей'),
+ (9.9, 11.85, 'title', 'Молдова 🇲🇩 → Україна 🇺🇦\n— прямо до дверей'),
  (12.1, 16.45, 'title', 'Заради цього моменту ви й їхали'),
  (16.7, 18.6, 'title', 'Цього Різдва — разом 🎄'),
 ]
@@ -40,13 +40,56 @@ def split_emoji(s):
     if s and is_emoji(s[-1]): return s[:-1].rstrip(), s[-1]
     return s, None
 
+def is_emo_cp(c): return 0x1F000 <= ord(c) <= 0x1FAFF or 0x2600 <= ord(c) <= 0x27BF
+def tokens(s):
+    s = s.replace('\ufe0f', ''); out = []; i = 0
+    while i < len(s):
+        c = s[i]
+        if 0x1F1E6 <= ord(c) <= 0x1F1FF and i+1 < len(s):
+            out.append(('e', s[i:i+2])); i += 2
+        elif is_emo_cp(c):
+            out.append(('e', c)); i += 1
+        else:
+            j = i
+            while j < len(s) and not (is_emo_cp(s[j]) or 0x1F1E6 <= ord(s[j]) <= 0x1F1FF): j += 1
+            out.append(('t', s[i:j])); i = j
+    return out
+def measure(s, f):
+    return sum(T.tracked_width(x, f) if k == 't' else f.size*1.12 for k, x in tokens(s))
+def draw_rich(layer, shadow, xy, s, f, fill):
+    x, y = xy
+    for k, x_ in tokens(s):
+        if k == 't':
+            if shadow is not None: T.draw_tracked(shadow, (x, y+3), x_, f, (0, 0, 0, 170))
+            T.draw_tracked(ImageDraw.Draw(layer), (x, y), x_, f, fill); x += T.tracked_width(x_, f)
+        else:
+            e = emoji_img(x_, int(f.size*0.82)); layer.alpha_composite(e, (int(x+f.size*0.1), int(y+f.size*0.22))); x += f.size*1.12
+
+# short words that must never hang at the end of a line (owner rule 01.12): prepositions, conjunctions, particles
+GLUE = {'в','у','з','із','зі','до','на','за','від','по','під','над','без','для','про','через','біля','о','об','при','між',
+        'й','і','та','а','але','чи','ні','не','що','як','щоб','—','→'}
+def glue(text):
+    w = text.split(' '); out = []
+    i = 0
+    while i < len(w):
+        cur = w[i]
+        while cur.split('\u00a0')[-1].lower().strip('«') in GLUE and i+1 < len(w):   # bind short word to the next one
+            i += 1; cur = cur+'\u00a0'+w[i]
+        out.append(cur); i += 1
+    s = ' '.join(out)
+    # keep an emoji with the word before it
+    import re
+    return re.sub(' (?=[\U0001F1E6-\U0001F1FF\U0001F300-\U0001FAFF\u2600-\u27BF])', '\u00a0', s)
+
 def wrap(text, f, maxw):
-    words = text.split(' '); lines = []; cur = ''
+    if '\n' in text:
+        return [l for part in text.split('\n') for l in wrap(part, f, maxw)]
+    words = glue(text).split(' '); lines = []; cur = ''
     for w_ in words:
         t = (cur+' '+w_).strip()
-        if T.tracked_width(t, f) <= maxw or not cur: cur = t
+        if measure(t, f) <= maxw or not cur: cur = t
         else: lines.append(cur); cur = w_
-    lines.append(cur); return lines
+    lines.append(cur); return [l.replace('\u00a0', ' ') for l in lines]
 
 def emoji_img(e, size):
     im = Image.new('RGBA', (140, 140), (0, 0, 0, 0))
@@ -56,13 +99,10 @@ def emoji_img(e, size):
 
 def title_block(text, scale):
     """returns RGBA image of the block (full width), block height, block width"""
-    body, emo = split_emoji(text)
     ts = int(86*scale); f = T.font('Manrope-ExtraBold.ttf', ts)
-    lines = wrap(body, f, W-2*T.X0-(ts if emo else 0))
+    lines = wrap(text, f, W-2*T.X0)
     lh = int(ts*1.16); bh = lh*len(lines)
-    widths = [T.tracked_width(l, f) for l in lines]
-    if emo: widths[-1] += ts*1.05
-    return lines, f, emo, bh, int(max(widths))
+    return lines, f, None, bh, int(max(measure(l, f) for l in lines))
 
 def render_title(text, scale, x0):
     lines, f, emo, bh, bw = title_block(text, scale)
@@ -74,11 +114,8 @@ def render_title(text, scale, x0):
     txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); shd = Image.new('RGBA', img.size, (0, 0, 0, 0))
     dt, ds = ImageDraw.Draw(txt), ImageDraw.Draw(shd)
     y = 50
-    for i, l in enumerate(lines):
-        T.draw_tracked(ds, (x0, y+3), l, f, (0, 0, 0, 170)); T.draw_tracked(dt, (x0, y), l, f, T.WHITE)
-        if emo and i == len(lines)-1:
-            e = emoji_img(emo, int(f.size*0.86)); txt.alpha_composite(e, (int(x0+T.tracked_width(l, f)+f.size*0.2), y+int(f.size*0.2)))
-        y += int(f.size*1.16)
+    for l in lines:
+        draw_rich(txt, ds, (x0, y), l, f, T.WHITE); y += int(f.size*1.16)
     img = Image.alpha_composite(img, shd.filter(ImageFilter.GaussianBlur(7)))
     return Image.alpha_composite(img, txt), bh, bw
 
@@ -103,6 +140,19 @@ def render_bubble(text, scale, x0):
     d.text((x0+bw-int(40*scale), 50+bh-int(46*scale)), '✓✓', font=T.font('Manrope-SemiBold.ttf', int(24*scale)), fill=(46, 150, 230))
     return img, bh, bw
 
+BADGE = Image.open('/home/user/DirectorES/assets/brand/badge-light.png').convert('RGBA')
+BADGE_PX = 120
+def render_hook(text, scale, x0):
+    t_img, bh, bw = render_title(text, scale, x0)
+    off = BADGE_PX+28
+    img = Image.new('RGBA', (W, t_img.height+off), (0, 0, 0, 0))
+    b = BADGE.resize((BADGE_PX, BADGE_PX), Image.LANCZOS)
+    sh = Image.new('RGBA', img.size, (0, 0, 0, 0)); sh.alpha_composite(Image.new('RGBA', b.size, (0, 0, 0, 150)), (x0, 50)); 
+    m = Image.new('L', img.size, 0); m.paste(b.split()[3], (x0, 53)); shade = Image.new('RGBA', img.size, (0, 0, 0, 0)); shade.putalpha(m.point(lambda v: v*0.6).filter(ImageFilter.GaussianBlur(6)))
+    img = Image.alpha_composite(img, shade); img.alpha_composite(b, (x0, 50))
+    img.alpha_composite(t_img, (0, off))
+    return img, bh+off, bw
+
 def place_block(kind, text, a, b):
     mask = T.head_mask(SRC, a, b)
     for ladder in (TOP_HALF, FALLBACK):
@@ -112,12 +162,19 @@ def place_block(kind, text, a, b):
                 _, bh, bw = render_bubble(text, sc, T.X0)
             else:
                 _, _, _, bh, bw = title_block(text, sc)
+                if kind == 'hook': bh += BADGE_PX+28
             y, x0, ov = T.place(mask, bh+20, bw)
             if ov == 0:
-                img = (render_bubble if kind == 'bubble' else render_title)(text, sc, x0)[0]
+                img = {'bubble': render_bubble, 'hook': render_hook}.get(kind, render_title)(text, sc, x0)[0]
                 return img, y, x0, sc, 0
-    img = (render_bubble if kind == 'bubble' else render_title)(text, 0.7, T.X0)[0]
+    img = {'bubble': render_bubble, 'hook': render_hook}.get(kind, render_title)(text, 0.7, T.X0)[0]
     return img, y, x0, 0.7, ov
+
+def centered_rich(text, fontname, size):
+    f = T.font(fontname, size); bw = int(measure(text, f))
+    img = Image.new('RGBA', (W, int(size*1.4)+120), (0, 0, 0, 0)); shd = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    x = (W-bw)//2; draw_rich(img, ImageDraw.Draw(shd), (x, 50), text, f, T.WHITE)
+    return Image.alpha_composite(shd.filter(ImageFilter.GaussianBlur(7)), img)
 
 def centered(text, fontname, size):
     f = T.font(fontname, size); bw = int(T.tracked_width(text, f))
@@ -125,7 +182,7 @@ def centered(text, fontname, size):
 
 def build(hook_id):
     os.makedirs(OUT, exist_ok=True); tmp = f'{OUT}/_{hook_id}'; os.makedirs(tmp, exist_ok=True)
-    blocks = [(0.12, 1.75, 'title', HOOKS[hook_id])] + BODY
+    blocks = [(0.0, 1.75, 'hook', HOOKS[hook_id])] + BODY
     ins, filt, report, last = [], [], [], '0:v'
     for j, (a, b, kind, text) in enumerate(blocks):
         img, y, x0, sc, ov = place_block(kind, text, a, b)
@@ -139,7 +196,7 @@ def build(hook_id):
     # outro: direction above the logo, CTA below
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', SRC], capture_output=True, text=True).stdout)
     ca, cb = OUTRO_T+0.8, dur-0.75
-    for k, (img, ytop) in enumerate(((centered('Молдова → Україна', 'Manrope-ExtraBold.ttf', 64), int(H*0.46)-75-130-50),
+    for k, (img, ytop) in enumerate(((centered_rich('Молдова 🇲🇩 → Україна 🇺🇦', 'Manrope-ExtraBold.ttf', 64), int(H*0.46)-75-130-50),
                                     (centered('Напишіть нам — забронюємо святкову дату', 'Manrope-SemiBold.ttf', 44), int(H*0.46)+75+40-50))):
         p = f'{tmp}/out{k}.png'; img.save(p)
         ins += ['-loop', '1', '-t', f'{cb-ca:.2f}', '-i', p]; n = len(ins)//6
