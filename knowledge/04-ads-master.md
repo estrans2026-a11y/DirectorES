@@ -19,6 +19,9 @@
 - Бронювання в Meta не відстежуються → потрібен ручний облік lead-to-booking.
 
 ## Можливі партнерські канали
+- **B2B outreach (Gmail):**
+  - Готелі: 16 листів 2026-11-30 (Sofia Eșanu). Bristol — відмова (є партнер), відповіли «резервом». Jolly Alon — адреса reservations@jollyalon.com не існує (bounce), потрібна інша. Radisson Blu — драфт не надіслано. 2026-12-03: 14 драфтів-follow-up з тарифами в тих самих тредах.
+  - 2026-12-03: 12 драфтів з комісією 10–15% — туризм (Visit Moldova, Incoming.md, Solei, Moldova Tours, MoldovaToVisit), весілля (Alina Ciobanu, Event Republic, Special.md, Marry.md), події/артисти (BisConcert, Moldova-Concert, BnMusic). Контакти з вебпошуку, не перевірені.
 - **Booking.com Taxi:** не приймає нових заявок (Софія, 2026-12-01).
 - **Welcome Pickups** — діючий партнер (Софія, 2026-12-01).
 - **GetTransfer — виключено** (не платить водіям; підтверджується скаргами на Trustpilot/ComplaintsBoard).

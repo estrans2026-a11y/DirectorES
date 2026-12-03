@@ -15,6 +15,9 @@
 - UA: +380 73 302 48 13
 - Підпис для B2B-листів: Sofia Eșanu, CEO, ES TRANS – Lux chauffeur service
 
+## 1a. Контакти для B2B-листів (з надісланих листів, 2026-11-30)
+Підпис: Sofia Eșanu, CEO, ES TRANS – Lux chauffeur service; MD +373 68 969 977; UA +380 73 302 48 13; сайт https://estranss.com.
+
 ## 2. Автопарк
 | Авто | Статус |
 |---|---|
