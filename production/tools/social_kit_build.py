@@ -53,7 +53,7 @@ page('story-02', SW, SH,
      grad('linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.2) 40%,rgba(0,0,0,.1) 60%,rgba(0,0,0,.6) 100%)') +
      f'<div class="meta" style="left:{M}px;right:{M}px;top:250px"><span class="cap">ES TRANS</span><span class="cap">Комфорт у дорозі</span></div>'
      f'<div class="h" style="position:absolute;left:{M}px;top:330px;font-size:120px">Салон<br>готовий<br><span class="a">до дороги</span></div>'
-     f'<div style="position:absolute;left:{M}px;right:{M}px;top:960px;background:rgba(0,0,0,.5);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(246,244,242,.18);border-radius:40px;padding:20px 44px">'
+     f'<div style="position:absolute;left:{M}px;right:{M}px;top:960px;background:rgba(20,20,23,.62);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(246,244,242,.18);border-radius:40px;padding:20px 44px">'
      '<p class="cap" style="padding:24px 0 20px;color:rgba(246,244,242,.7)">Що підготувати?</p>'
      + ''.join(f'<div class="row" style="font-size:38px;padding:26px 0"><span>{t}</span>{CHECK}</div>' for t in ['Вода в дорогу', 'Плед і подушка', 'Столик і USB', 'Дитяче крісло']) +
      '<p style="font-size:26px;color:rgba(246,244,242,.7);padding:6px 0 22px">Дитяче крісло — безкоштовно, на запит</p></div>')
@@ -74,10 +74,10 @@ page('story-04', SW, SH,
      f'<p class="cap" style="position:absolute;left:{M}px;top:1530px;color:rgba(246,244,242,.75)">Lux chauffeur service</p>')
 
 page('story-05', SW, SH,
-     ph('0971', 0, 0, SW, SH, '30% 60%') +
-     grad('linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.1) 55%,rgba(0,0,0,.9) 85%)') +
+     ph('0971', 0, -330, SW, SH + 330, '30% 60%') +
+     grad('linear-gradient(180deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.35) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.2) 65%,rgba(0,0,0,.95) 80%)') +
      f'<img src="{BR}logo-lockup-light-nodesc.png" style="position:absolute;left:50%;top:260px;transform:translateX(-50%);width:420px">'
-     f'<div class="h" style="position:absolute;left:{M}px;top:1080px;font-size:120px">Напишіть нам.<br><span class="a">Погодимо<br>маршрут.</span></div>'
+     f'<div class="h" style="position:absolute;left:{M}px;top:420px;font-size:106px">Напишіть нам.<br><span class="a">Погодимо<br>маршрут.</span></div>'
      f'<div style="position:absolute;left:{M}px;top:1480px"><span class="pill f">Написати в Direct</span></div>')
 
 # ---------- FEED POSTS 4:5 ----------
@@ -107,17 +107,17 @@ page('post-03', PW, PH,
      ph('0944', 0, 0, PW // 2, PH, '62% 50%', 'filter:saturate(.35) contrast(1.1) brightness(.75)') +
      ph('0988', PW // 2, 0, PW // 2, PH, '40% 70%') +
      grad('rgba(0,0,0,.25)') +
-     '<div style="position:absolute;left:0;right:0;top:560px;text-align:center">'
+     '<div style="position:absolute;left:0;right:0;top:120px;text-align:center">'
      '<p style="font-weight:800;font-size:64px;letter-spacing:.34em;text-indent:.34em">ES TRANS</p>'
      '<p class="cap" style="margin-top:28px;line-height:1.7">Lux chauffeur service<br>Україна · Молдова · Європа</p></div>')
 
 page('post-04', PW, PH,
-     ph('0966', 0, 0, PW, PH // 2, '50% 62%') +
+     ph('0971', 0, 0, PW, PH // 2, '35% 45%') +
      ph('0991', 0, PH // 2, PW, PH // 2, '40% 50%') +
      '<div style="position:absolute;left:0;right:0;top:675px;height:1px;background:rgba(246,244,242,.5)"></div>'
-     '<p style="position:absolute;left:0;right:0;top:250px;text-align:center;font-weight:300;font-size:92px;letter-spacing:.06em;text-transform:uppercase">Дорога</p>'
-     '<p style="position:absolute;left:0;right:0;top:925px;text-align:center;font-weight:300;font-size:92px;letter-spacing:.06em;text-transform:uppercase">Салон</p>'
-     '<p class="cap" style="position:absolute;left:0;right:0;bottom:56px;text-align:center;color:rgba(246,244,242,.8)">Приватний трансфер ES TRANS</p>')
+     '<p style="position:absolute;left:0;right:0;top:70px;text-align:center;font-weight:300;font-size:92px;letter-spacing:.06em;text-transform:uppercase">Дорога</p>'
+     '<p style="position:absolute;left:0;right:0;top:1180px;text-align:center;font-weight:300;font-size:92px;letter-spacing:.06em;text-transform:uppercase">Салон</p>'
+     '')
 
 rows5 = ['Відстежуємо рейс', 'Чекаємо без доплати', 'Місце для всього багажу']
 page('post-05', PW, PH,
@@ -149,4 +149,8 @@ for name, word in covers:
              f'<span style="font-weight:800;font-size:{190 if len(word) < 6 else 140}px;letter-spacing:-.03em;text-transform:uppercase">{word}</span>')
     page(name, 1080, 1080, f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">{inner}</div>'
          '<div style="position:absolute;inset:60px;border:3px solid rgba(246,244,242,.85);border-radius:50%"></div>')
+# ---------- DON'T example: headline across the car ----------
+page('dont-01', SW, SH,
+     ph('0971', 0, 0, SW, SH, '30% 60%') +
+     f'<div class="h" style="position:absolute;left:{M}px;top:1020px;font-size:150px">Напишіть нам.<br><span class="a">Погодимо маршрут.</span></div>')
 print('ok')
