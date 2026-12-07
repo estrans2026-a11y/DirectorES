@@ -9,7 +9,7 @@ import subprocess, glob, math, os, sys
 SRC = '/home/user/footage/0512'
 WORK = '/home/user/footage/cut0512v2'
 MUSIC = '/home/user/footage/music/mixkit_132_Hazy-After-Hours.mp3'
-OUT = sys.argv[1] if len(sys.argv) > 1 else f'{WORK}/ES-TRANS_0512_comfort_cut_v3.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else f'{WORK}/ES-TRANS_0512_comfort_cut_v4.mp4'
 os.makedirs(WORK, exist_ok=True)
 
 BEAT = 60 / 123.0
@@ -22,15 +22,15 @@ GAP = 8                                  # split-screen gap (black)
 
 # piece: (clip, start, extra filter after crop) ; shot: ('one', piece) or ('vsplit'|'hsplit', pieceA, pieceB)
 SHOTS = [
-    (5, ('one', ('C378', 0.30, ''))),                                   # walks to the V-Class
-    (4, ('one', ('C380', 0.00, 'dark'))),                               # seated, door open, no hand; car darker
-    (4, ('one', ('IMG_2827', 3.00, ''))),                               # 0:06 road through windscreen (phone)
-    (4, ('hsplit', ('C382', 8.00, ''), ('C385', 1.00, ''))),            # split: reading / laptop
+    (5, ('one', ('C378', 3.90, 'stab'))),                               # v4: steps onto the sill and sits down
+    (2, ('one', ('C379', 0.05, 'dark'))),                               # v4: short — just seated in the car; car darker
+    (4, ('one', ('IMG_2827', 3.00, ''))),                               # 0:06 road through windscreen (phone) -> after drop
+    (4, ('hsplit', ('C382', 8.00, ''), ('C383', 3.00, ''))),            # split: reading / laptop wide (v4: bottom replaced)
     (3, ('one', ('IMG_2831', 0.40, 'win'))),                            # 0:09 window (owner's pick)
     (3, ('one', ('C386', 4.50, ''))),                                   # water (camera)
     (4, ('vsplit', ('C398', 2.00, ''), ('C395', 9.00, ''))),            # split: lipstick | mascara
     (3, ('one', ('IMG_7990', 0.30, ''))),                               # 0:14 feet, road ahead (phone)
-    (6, ('one', ('C393', 0.00, ''))),                                   # resting under the plaid -> end
+    (6, ('one', ('C388', 2.90, 'stab'))),                               # v4: asleep, still (stabilised)
 ]
 TRANS = ['fade', 'smoothleft', 'smoothup', 'fade', 'zoomin', 'slideleft', 'fade', 'fade']
 FACE_X = {'C398': 0.55, 'C395': 0.52}
@@ -63,6 +63,12 @@ def piece(tag, p, dur, pw, ph):
     vf = (TONEMAP if n in HDR else '') + f'{geo},fps={FPS},setsar=1'
     run(['ffmpeg', '-v', 'error', '-y', '-ss', str(max(0, ss - XF / 2)), '-i', src(n), '-t', f'{dur:.3f}',
          '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', base])
+    if 'stab' in mode:   # two-pass vidstab, light zoom to hide edges
+        trf = base + '.trf'; st = base.replace('.mp4', '_st.mp4')
+        run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-vf', f'vidstabdetect=shakiness=6:accuracy=12:result={trf}', '-f', 'null', '-'])
+        run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-vf', f'vidstabtransform=input={trf}:smoothing=30:optzoom=1:zoomspeed=0.2,unsharp=5:5:0.4',
+             '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', st])
+        base = st
     # --- natural matching grade ---
     s = stats(base, 'crop=iw*0.6:ih*0.35:iw*0.2:ih*0.1' if mode == 'win' else None)
     yn = max(0.05, min(0.95, (s['YAVG'] - 16) / 219)); tn = (TARGET_Y - 16) / 219
@@ -73,9 +79,9 @@ def piece(tag, p, dur, pw, ph):
     bm = max(-0.10, min(0.10, -(s['UAVG'] - 128) / 255 * 0.7)) - 0.015
     # owner picked look A (clean natural): exposure + white-balance match, then a very light common look
     look = f'eq=gamma={gamma:.3f},colorbalance=rm={rm-0.015+0.01:.3f}:bm={bm+0.015-0.01:.3f},eq=contrast=1.04:saturation=1.03'
-    if mode == 'dark':   # darker, cleaner black car body; keep midtones (face) natural
+    if 'dark' in mode:   # darker, cleaner black car body; keep midtones (face) natural
         look += ",curves=all='0/0 0.15/0.09 0.35/0.31 0.6/0.59 1/0.98'"
-    if mode == 'win':    # keep the cabin black, lift only the street a little
+    if 'win' in mode:    # keep the cabin black, lift only the street a little
         look += ",curves=all='0/0 0.1/0.06 0.5/0.55 1/1'"
     g = base.replace('base_', 'grade_')
     run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-vf', look, '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', g])
