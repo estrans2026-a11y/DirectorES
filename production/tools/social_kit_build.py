@@ -154,3 +154,23 @@ page('dont-01', SW, SH,
      ph('0971', 0, 0, SW, SH, '30% 60%') +
      f'<div class="h" style="position:absolute;left:{M}px;top:1020px;font-size:150px">Напишіть нам.<br><span class="a">Погодимо маршрут.</span></div>')
 print('ok')
+
+# ---------- GLASS examples ----------
+GLASS = 'background:rgba(20,20,23,.55);backdrop-filter:blur(30px) saturate(1.1);-webkit-backdrop-filter:blur(30px) saturate(1.1);border:1px solid rgba(246,244,242,.2);border-radius:40px'
+page('glass-01', PW, PH,
+     ph('0957', 0, 260, PW, PH - 260, '50% 60%') +
+     grad('linear-gradient(180deg,rgba(0,0,0,1) 20%,rgba(0,0,0,0) 38%,rgba(0,0,0,0) 80%,rgba(0,0,0,.4) 100%)') +
+     f'<div style="position:absolute;left:{M}px;right:{M}px;top:84px;{GLASS};padding:36px 44px">'
+     '<div style="display:flex;justify-content:space-between"><span class="cap">ES TRANS</span><span class="cap" style="color:rgba(246,244,242,.7)">Приватний трансфер</span></div>'
+     '<div class="h" style="font-size:80px;margin-top:34px">Україна — Молдова<br><span class="a">Європа</span></div>'
+     '<p class="sub" style="font-size:32px;margin-top:22px;color:rgba(246,244,242,.85)">Від дверей до дверей. Без попутників.</p></div>')
+opts = [('Україна → Кишинів', 'аеропорт', True), ('Молдова → Україна', 'без передоплати', False), ('Європа', 'за договором', False)]
+CHK = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F6F4F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+page('glass-02', SW, SH,
+     ph('0967', 0, 520, SW, SH - 520, '40% 40%') +
+     grad('linear-gradient(180deg,rgba(0,0,0,1) 28%,rgba(0,0,0,0) 44%,rgba(0,0,0,0) 80%,rgba(0,0,0,.5) 100%)') +
+     f'<div class="meta" style="left:{M}px;right:{M}px;top:250px"><span class="cap">ES TRANS</span><span class="cap">Маршрути</span></div>'
+     f'<div style="position:absolute;left:{M}px;width:700px;top:340px;{GLASS};overflow:hidden">' +
+     ''.join(f'<div style="display:flex;align-items:center;gap:26px;padding:26px 40px;{"border-top:1px solid rgba(246,244,242,.16);" if i else ""}"><div style="width:34px">{CHK if on else ""}</div><div><p style="font-size:44px;font-weight:600;letter-spacing:-.02em">{t}</p><p style="font-size:32px;color:rgba(246,244,242,.6);margin-top:4px">{s}</p></div></div>' for i, (t, s, on) in enumerate(opts)) +
+     '</div>')
+print('glass ok')
