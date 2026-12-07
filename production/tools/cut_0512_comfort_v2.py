@@ -9,7 +9,7 @@ import subprocess, glob, math, os, sys
 SRC = '/home/user/footage/0512'
 WORK = '/home/user/footage/cut0512v2'
 MUSIC = '/home/user/footage/music/mixkit_132_Hazy-After-Hours.mp3'
-OUT = sys.argv[1] if len(sys.argv) > 1 else f'{WORK}/ES-TRANS_0512_comfort_cut_v4.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else f'{WORK}/ES-TRANS_0512_comfort_cut_v5.mp4'
 os.makedirs(WORK, exist_ok=True)
 
 BEAT = 60 / 123.0
@@ -85,6 +85,17 @@ def piece(tag, p, dur, pw, ph):
         look += ",curves=all='0/0 0.1/0.06 0.5/0.55 1/1'"
     g = base.replace('base_', 'grade_')
     run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-vf', look, '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', g])
+    # --- fine trim: shift chroma means to the common reference, nudge exposure (exact, gentle) ---
+    REF_U, REF_V = 126.0, 128.8
+    ty = 47 if 'win' in mode else (96 if n.startswith('IMG') else 105)
+    s2 = stats(g, 'crop=iw*0.6:ih*0.35:iw*0.2:ih*0.1' if 'win' in mode else None)
+    du = max(-5, min(5, REF_U - s2['UAVG'])); dv = max(-5, min(5, REF_V - s2['VAVG']))
+    y2 = max(0.05, (s2['YAVG'] - 16) / 219); g2 = max(0.85, min(1.25, math.log(y2) / math.log((ty - 16) / 219))) if 'win' not in mode else 1.0
+    g3 = g.replace('.mp4', '_t.mp4')
+    run(['ffmpeg', '-v', 'error', '-y', '-i', g, '-vf', f'lutyuv=u=val+{du:.2f}:v=val+{dv:.2f},eq=gamma={g2:.3f}',
+         '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', g3])
+    print(f'   trim {n}: du={du:+.1f} dv={dv:+.1f} gamma2={g2:.2f}')
+    g = g3
     print(f'{tag} {n:9s} Y={s["YAVG"]:.0f} lo/hi={s["YLOW"]:.0f}/{s["YHIGH"]:.0f} gamma={gamma:.2f} contrast={contrast:.2f} rm={rm:.3f} bm={bm:.3f}')
     return g
 
