@@ -32,6 +32,9 @@ BODY = [
 OUTRO_T = 18.8
 OUTRO_DIR = 'Молдова 🇲🇩 → Україна 🇺🇦'
 NAME = 'ES_Dec2026_V2B_Tato-chekaie_{}_9x16'
+OUTRO_PRICE = None
+SUBS = None          # fixed-place word-by-word subtitles (owner 07.12): list of {a, b, tokens:[(word, t_on)]}
+SUB_Y, SUB_H = 930, 330
 HEADER = 'Трансфери з аеропорту Кишинева до України 🇺🇦'          # persistent top title (owner 01.12); when set, hook + captions go to the bottom zone
 HEADER_Y = 292          # Meta Reels safe zone: top 14% (269 px) stays free
 BAR = 430
@@ -170,7 +173,11 @@ def render_hook(text, scale, x0):
 def in_bar(a, b):
     return any(a >= r0-0.01 and b <= r1+0.01 for r0, r1 in BAR_RANGES)
 
+FORCE = {}   # manual placement after visual QC: text -> (y, scale)
+
 def place_block(kind, text, a, b):
+    if text in FORCE:
+        y, sc = FORCE[text]; return render_title(text, sc, T.X0)[0], y, T.X0, sc, 0
     mask = T.head_mask(SRC, a, b)
     if in_bar(a, b):
         sh = np.zeros_like(mask); sh[BAR:] = mask[:-BAR]; sh[:BAR] = True; mask = sh
@@ -225,7 +232,7 @@ def centered(text, fontname, size):
 
 def build(hook_id):
     os.makedirs(OUT, exist_ok=True); tmp = f'{OUT}/_{hook_id}'; os.makedirs(tmp, exist_ok=True)
-    blocks = [(0.0, HOOK_END, 'hook', HOOKS[hook_id])] + BODY
+    blocks = [] if SUBS is not None else [(0.0, HOOK_END, 'hook', HOOKS[hook_id])] + BODY
     ins, filt, report, last = [], [], [], '0:v'
     if HEADER:
         himg, (hy0, hy1, hx0, hx1) = render_header(HEADER); hp = f'{tmp}/header.png'; himg.save(hp)
@@ -252,13 +259,13 @@ def build(hook_id):
             nb += [(p0, p1, kind, text) for p0, p1 in parts]
         blocks = nb
         he = OUTRO_T+0.35
-        ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', hp]; n = len(ins)//6
+        ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', hp]; n = ins.count('-i')
         filt.append(f'[{n}:v]format=rgba,fade=out:st={he-0.45:.2f}:d=0.45:alpha=1[hdr]')
         filt.append(f"[vb][hdr]overlay=x=0:y=0:eof_action=pass:enable='lte(t,{he:.2f})'[vh0]")
         gb = Image.new('L', (1, 1020))
         for yy in range(1020): gb.putpixel((0, yy), int(255*(yy/1019)**1.1))
         bot = Image.new('RGBA', (W, 1020), (0, 0, 0, 0)); bot.putalpha(gb.resize((W, 1020))); bp = f'{tmp}/bottom.png'; bot.save(bp)
-        ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', bp]; n = len(ins)//6
+        ins += ['-loop', '1', '-t', f'{he:.2f}', '-i', bp]; n = ins.count('-i')
         filt.append(f'[{n}:v]format=rgba,fade=out:st={he-0.45:.2f}:d=0.45:alpha=1[bot]')
         filt.append(f"[vh0][bot]overlay=x=0:y=900:eof_action=pass:enable='lte(t,{he:.2f})'[vh]"); last = 'vh'
         report.append(dict(t=[0, round(he, 2)], text='HEADER (gradient, no bars)', y=hy0, x=hx0, scale=1.0, head_overlap_px=0))
@@ -274,7 +281,7 @@ def build(hook_id):
         bb = img.getbbox(); img = img.crop(bb)                    # animate only the text block
         p = f'{tmp}/b{j}.png'; img.save(p)
         report.append(dict(t=[a, b], text=text, y=y, x=x0, scale=sc, head_overlap_px=ov))
-        ins += ['-loop', '1', '-t', f'{b-a:.2f}', '-i', p]; n = len(ins)//6; d = b-a
+        ins += ['-loop', '1', '-t', f'{b-a:.2f}', '-i', p]; n = ins.count('-i'); d = b-a
         cx = bb[0]+img.width/2; cy = y-50+bb[1]+img.height/2
         # simple pop-in: scale 0.88 -> 1 (ease-out cubic, 0.3 s) + fade + 14 px rise; fade-out 0.2 s
         sc_e = "(0.88+0.12*(1-pow(1-min(1,t/0.3),3)))"
@@ -283,20 +290,36 @@ def build(hook_id):
         rise = f"+14*(1-pow(1-min(1,max(0,t-{a:.2f})/0.3),3))*-1+14"
         filt.append(f"[{last}][o{j}]overlay=x='{cx:.1f}-w/2':y='{cy:.1f}-h/2{rise}':eof_action=pass:enable='between(t,{a:.2f},{b:.2f})'[v{j}]")
         last = f'v{j}'
+    if SUBS is not None:
+        ins += ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{SUB_H}', '-r', '25', '-i', 'pipe:0']; n = ins.count('-i')
+        filt.append(f"[{last}][{n}:v]overlay=x=0:y={SUB_Y}:eof_action=pass[vsub]"); last = 'vsub'
+        report.append(dict(t=None, text='FIXED SUBTITLES y=%d..%d, word by word' % (SUB_Y, SUB_Y+SUB_H), y=SUB_Y, x=0, scale=1, head_overlap_px=0))
     # outro: direction above the logo, CTA below
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', SRC], capture_output=True, text=True).stdout)
     ca, cb = OUTRO_T+0.8, dur-0.75
-    for k, (img, ytop) in enumerate(((centered_rich(OUTRO_DIR, 'Manrope-ExtraBold.ttf', 64), int(H*0.46)-75-130-50),
-                                    (centered('Напишіть нам — забронюємо святкову дату', 'Manrope-SemiBold.ttf', 44), int(H*0.46)+75+40-50))):
+    items = [(centered_rich(OUTRO_DIR, 'Manrope-ExtraBold.ttf', 64), int(H*0.46)-75-130-50)]
+    if OUTRO_PRICE:                                            # price series: price line under the logo, CTA below it
+        items += [(centered(OUTRO_PRICE, 'Manrope-ExtraBold.ttf', 56), int(H*0.46)+75+40-50),
+                  (centered('Напишіть нам — забронюємо святкову дату', 'Manrope-SemiBold.ttf', 44), int(H*0.46)+75+40-50+92)]
+    else:
+        items += [(centered('Напишіть нам — забронюємо святкову дату', 'Manrope-SemiBold.ttf', 44), int(H*0.46)+75+40-50)]
+    for k, (img, ytop) in enumerate(items):
         p = f'{tmp}/out{k}.png'; img.save(p)
-        ins += ['-loop', '1', '-t', f'{cb-ca:.2f}', '-i', p]; n = len(ins)//6
+        ins += ['-loop', '1', '-t', f'{cb-ca:.2f}', '-i', p]; n = ins.count('-i')
         filt.append(f'[{n}:v]format=rgba,fade=in:st=0:d=0.35:alpha=1,fade=out:st={cb-ca-0.3:.2f}:d=0.3:alpha=1,setpts=PTS+{ca:.2f}/TB[c{k}]')
-        nxt = 'vout' if k == 1 else 'vc0'
+        nxt = 'vout' if k == len(items)-1 else f'vc{k}'
         filt.append(f"[{last}][c{k}]overlay=x=0:y={ytop}:eof_action=pass:enable='between(t,{ca:.2f},{cb:.2f})'[{nxt}]"); last = nxt
     name = NAME.format(hook_id)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, *ins, '-filter_complex', ';'.join(filt), '-map', '[vout]',
-                    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-                    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-an', '-movflags', '+faststart', f'{OUT}/{name}.mp4'], check=True)
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-i', SRC, *ins, '-filter_complex', ';'.join(filt), '-map', '[vout]',
+           '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+           '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-an', '-movflags', '+faststart', f'{OUT}/{name}.mp4']
+    if SUBS is None:
+        subprocess.run(cmd, check=True)
+    else:
+        import subs_fixed
+        pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for fr in subs_fixed.frames(SUBS, dur, 25, W, SUB_H): pr.stdin.write(fr)
+        pr.stdin.close(); assert pr.wait() == 0
     json.dump(report, open(f'{OUT}/{name}_placement.json', 'w'), ensure_ascii=False, indent=1)
     print(name, 'max head overlap px:', max(r['head_overlap_px'] for r in report), flush=True)
 
