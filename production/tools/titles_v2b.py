@@ -33,6 +33,8 @@ OUTRO_T = 18.8
 OUTRO_DIR = 'Молдова 🇲🇩 → Україна 🇺🇦'
 NAME = 'ES_Dec2026_V2B_Tato-chekaie_{}_9x16'
 OUTRO_PRICE = None
+HEADER_PRICE = None
+HEADER_LOGO = None
 SUBS = None          # fixed-place word-by-word subtitles (owner 07.12): list of {a, b, tokens:[(word, t_on)]}
 SUB_Y, SUB_H = 930, 330
 HEADER = 'Трансфери з аеропорту Кишинева до України 🇺🇦'          # persistent top title (owner 01.12); when set, hook + captions go to the bottom zone
@@ -211,7 +213,15 @@ def render_header(text):
     for y in range(img.height): g.putpixel((0, y), int(255*max(0, 1-y/img.height)**0.9))   # 100 % -> 0 % (owner 01.12: no solid bars)
     sh = Image.new('RGBA', img.size, (8, 8, 10, 0)); sh.putalpha(g.resize(img.size)); img = Image.alpha_composite(img, sh)
     y0 = HEADER_Y
-    b = BADGE.resize((bpx, bpx), Image.LANCZOS); img.alpha_composite(b, (T.X0, y0+(bh-bpx)//2))
+    if HEADER_LOGO is not None:                                # owner 07.12: new symbol instead of the round badge
+        lg = HEADER_LOGO; hh = 92; ww = int(lg.width*hh/lg.height); b = lg.resize((ww, hh), Image.LANCZOS)
+        img.alpha_composite(b, (T.X0+(bpx-ww)//2, y0+(bh-hh)//2))
+    else:
+        b = BADGE.resize((bpx, bpx), Image.LANCZOS); img.alpha_composite(b, (T.X0, y0+(bh-bpx)//2))
+    if HEADER_PRICE:                                           # owner 07.12: price box next to the headline from frame 1
+        fp = T.font('Manrope-ExtraBold.ttf', 40); pw = int(measure(HEADER_PRICE, fp)); px0 = T.X0+bpx+gap; py0 = y0+bh+20
+        pill = ImageDraw.Draw(img); pill.rounded_rectangle([px0, py0, px0+pw+44, py0+64], radius=32, fill=(176, 141, 87, 255))
+        draw_rich(img, None, (px0+22, py0+6), HEADER_PRICE, fp, (20, 20, 23))
     txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); shd = ImageDraw.Draw(Image.new('RGBA', img.size))
     sd = Image.new('RGBA', img.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sd)
     ty = y0+(bh-lh*len(lines))//2

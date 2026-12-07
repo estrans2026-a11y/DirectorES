@@ -15,11 +15,14 @@ spec = json.load(open('/home/user/footage/tools/spec5.json'))[B.KEY]
 t = 0
 for x in spec[:-1]: t += x['b']-x['a']-x.get('td', 0)
 B.OUTRO_T = round(t+spec[-1]['outro_at'], 2)
-B.OUTRO_PRICE = 'від $400 за всю машину'
+B.OUTRO_PRICE = 'від $500 — залежно від міста'
+from PIL import Image as _I
+B.HEADER_PRICE = 'від $500 · залежно від міста'
+B.HEADER_LOGO = _I.open('/home/user/DirectorES/assets/brand/symbol-light-2026-12-07.png').convert('RGBA')
 B.FORCE = {'Приватна машина приїде прямо до вашого дому.': (1110, 0.66)}   # QC 07.12: off the mum's hair, onto the dark dress
-B.NAME = pref + '_{}_VO-400_9x16'
-B.OUT = '/home/user/footage/final11_price/_video'
-D = '/home/user/footage/vo/price400'
+B.NAME = pref + '_{}_VO-500_9x16'
+B.OUT = '/home/user/footage/final12_price500/_video'
+D = os.environ.get('VO_DIR', '/home/user/footage/vo/price400')
 hooks = sys.argv[2:] or sorted(os.path.basename(p)[4:-14] for p in glob.glob(f'{D}/{v}_*_captions.json'))
 for h in hooks:
     C = json.load(open(f'{D}/{v}_{h}_captions.json'))
@@ -28,5 +31,5 @@ for h in hooks:
     B.build(h)
     name = B.NAME.format(h)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{B.OUT}/{name}.mp4', '-i', f'{D}/{v}_{h}_mix.wav', '-map', '0:v', '-map', '1:a',
-                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f'/home/user/footage/final11_price/{name}.mp4'], check=True)
+                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f'/home/user/footage/final12_price500/{name}.mp4'], check=True)
     print('muxed', name, flush=True)
