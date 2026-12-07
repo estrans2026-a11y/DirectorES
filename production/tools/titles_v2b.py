@@ -220,7 +220,7 @@ def render_header(text):
         b = BADGE.resize((bpx, bpx), Image.LANCZOS); img.alpha_composite(b, (T.X0, y0+(bh-bpx)//2))
     if HEADER_PRICE:                                           # owner 07.12: price box next to the headline from frame 1
         fp = T.font('Manrope-ExtraBold.ttf', 40); pw = int(measure(HEADER_PRICE, fp)); px0 = T.X0+bpx+gap; py0 = y0+bh+20
-        pill = ImageDraw.Draw(img); pill.rounded_rectangle([px0, py0, px0+pw+44, py0+64], radius=32, fill=(176, 141, 87, 255))
+        pill = ImageDraw.Draw(img); pill.rounded_rectangle([px0, py0, px0+pw+44, py0+64], radius=32, fill=(214, 208, 196, 255))   # #D6D0C4 (owner 07.12)
         draw_rich(img, None, (px0+22, py0+6), HEADER_PRICE, fp, (20, 20, 23))
     txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); shd = ImageDraw.Draw(Image.new('RGBA', img.size))
     sd = Image.new('RGBA', img.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sd)
