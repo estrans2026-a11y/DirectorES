@@ -49,6 +49,8 @@ def stats(path, pre=''):
 TONEMAP = ('zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=100,format=gbrpf32le,'
            'zscale=p=bt709,tonemap=tonemap=mobius:param=0.5:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,')
 NAT = 'normalize=blackpt=black:whitept=white:smoothing={sm}:independence=0:strength=0.45,eq=saturation=1.02'
+# per-shot white balance (RGB gains), measured: IMG_7990 had G 12% above R/B (green cast, owner 2026-12-08)
+WB = {'IMG_7990': (1.13, 0.99, 1.04)}
 ENC = ['-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p']
 
 def base_and_grade(i, kind, n, ss, L, cy, stab, loop=True):
@@ -69,7 +71,9 @@ def base_and_grade(i, kind, n, ss, L, cy, stab, loop=True):
     ev = max(-0.4, min(0.4, math.log2(tgt / cur)))
     g = f'{WORK}/{i:02d}_{n}_grade.mp4'
     look = nat + (f',format=gbrpf32le,exposure=exposure={ev:.3f},format=yuv420p' if abs(ev) > 0.05 else '')
-    gamma, du, dv = ev, 0.0, 0.0
+    if n in WB:
+        r_, g_, b_ = WB[n]
+        look += f',format=gbrpf32le,colorchannelmixer=rr={r_}:gg={g_}:bb={b_},format=yuv420p'
     if kind == 'video' and not loop:
         run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-vf', look, *ENC, g])
     elif kind == 'video':   # seamless loop: last LOOP_X s cross-fade into the first LOOP_X s
@@ -102,7 +106,7 @@ def card_html(i, title, line, cls=''):
             f'<p class="t">{title}</p><p class="l">{line}</p></div></body></html>')
 
 CTA = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}
-body{{background:#000}} .photo{{position:absolute;left:0;top:0;width:{W}px;height:760px;object-fit:cover;object-position:62% 50%;filter:saturate(.82) contrast(1.03) brightness(.96)}}
+body{{background:#000}} .photo{{position:absolute;left:0;top:0;width:{W}px;height:760px;object-fit:cover;object-position:62% 50%;filter:none}}
 .fade{{position:absolute;left:0;top:0;width:{W}px;height:770px;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 62%,#000 100%)}}
 .wrap{{position:absolute;left:84px;right:84px;top:64px;bottom:84px;display:flex;flex-direction:column}}
 .big{{font-weight:800;font-size:104px;line-height:.95;letter-spacing:-.04em;word-spacing:.1em;text-transform:uppercase}}
