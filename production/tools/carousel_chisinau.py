@@ -9,9 +9,9 @@ import subprocess, glob, math, os, json, re, sys
 
 ROOT = '/home/user/DirectorES'
 SRC = '/home/user/footage/0512'
-WORK = '/home/user/footage/carousel_kyshyniv_v2'
+WORK = '/home/user/footage/carousel_kyshyniv_v3'
 AIRPORT = sys.argv[1] if len(sys.argv) > 1 else ''
-OUT = f'{ROOT}/assets/carousel-2026-12-08-kyshyniv-v2'
+OUT = f'{ROOT}/assets/carousel-2026-12-08-kyshyniv-v3'
 FONT = f'{ROOT}/assets/brand/fonts/Manrope-VariableFont_wght.ttf'
 SYMBOL = f'{ROOT}/assets/brand/symbol-light-2026-12-07.png'
 os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
@@ -36,8 +36,8 @@ SLIDES = [
 def run(cmd): subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL)
 def src(n): return glob.glob(f'{SRC}/*{n}*')[0]
 
-def stats(path):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=270:-2,signalstats,metadata=print:file=-', '-an', '-f', 'null', '-'],
+def stats(path, pre=''):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', (pre + ',' if pre else '') + 'scale=270:-2,signalstats,metadata=print:file=-', '-an', '-f', 'null', '-'],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL).stdout
     acc = {k: [] for k in ['YAVG', 'UAVG', 'VAVG']}
     for l in r.splitlines():
@@ -45,8 +45,10 @@ def stats(path):
             if f'signalstats.{k}=' in l: acc[k].append(float(l.split('=')[1]))
     return {k: sum(v) / len(v) for k, v in acc.items()}
 
-TONEMAP = ('zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=203,format=gbrpf32le,'
-           'zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,')
+# v3 (owner: «much more natural»): HLG -> SDR with mobius (keeps contrast), camera footage left as shot
+TONEMAP = ('zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=100,format=gbrpf32le,'
+           'zscale=p=bt709,tonemap=tonemap=mobius:param=0.5:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,')
+NAT = 'normalize=blackpt=black:whitept=white:smoothing={sm}:independence=0:strength=0.45,eq=saturation=1.02'
 ENC = ['-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p']
 
 def base_and_grade(i, kind, n, ss, L, cy, stab, loop=True):
@@ -58,14 +60,16 @@ def base_and_grade(i, kind, n, ss, L, cy, stab, loop=True):
         trf = b + '.trf'; st = b.replace('_base', '_st')
         run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-vf', f'vidstabdetect=shakiness=5:accuracy=15:tripod=1:result={trf}', '-f', 'null', '-'])
         run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-vf', f'vidstabtransform=input={trf}:tripod=1:optzoom=0:zoom=3:crop=black,unsharp=5:5:0.3', *ENC, st]); b = st
-    s = stats(b)
-    ty = 96 if n.startswith('IMG') else 105
-    yn = max(0.05, min(0.95, (s['YAVG'] - 16) / 219))
-    gamma = max(0.8, min(1.6, math.log(yn) / math.log((ty - 16) / 219)))
-    du = max(-6, min(6, 126.0 - s['UAVG'])); dv = max(-6, min(6, 128.8 - s['VAVG']))
+    sm = 25 if kind == 'video' else 0
+    nat = NAT.format(sm=sm)
+    s = stats(b, nat)
+    ty = 95 if n.startswith('IMG') else 102
+    # gentle exposure match in linear light (no gamma lift, no colour shifts), max +-0.4 stop
+    cur = max(0.03, (s['YAVG'] - 16) / 219) ** 2.2; tgt = ((ty - 16) / 219) ** 2.2
+    ev = max(-0.4, min(0.4, math.log2(tgt / cur)))
     g = f'{WORK}/{i:02d}_{n}_grade.mp4'
-    look = (f'eq=gamma={gamma:.3f},lutyuv=u=val+{du:.2f}:v=val+{dv:.2f},'
-            'colorbalance=rm=0.01:bm=-0.01,eq=contrast=1.04:saturation=1.03')
+    look = nat + (f',format=gbrpf32le,exposure=exposure={ev:.3f},format=yuv420p' if abs(ev) > 0.05 else '')
+    gamma, du, dv = ev, 0.0, 0.0
     if kind == 'video' and not loop:
         run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-vf', look, *ENC, g])
     elif kind == 'video':   # seamless loop: last LOOP_X s cross-fade into the first LOOP_X s
@@ -75,7 +79,7 @@ def base_and_grade(i, kind, n, ss, L, cy, stab, loop=True):
     else:
         run(['ffmpeg', '-v', 'error', '-y', '-i', b, '-vf', look, '-frames:v', '1', g.replace('.mp4', '.png')])
         g = g.replace('.mp4', '.png')
-    print(f'{i+1:02d} {n:9s} Y={s["YAVG"]:.0f} gamma={gamma:.2f} du={du:+.1f} dv={dv:+.1f}')
+    print(f'{i+1:02d} {n:9s} Y(after levels)={s["YAVG"]:.0f} exposure={ev:+.2f} EV')
     return g
 
 # ---------- text overlays + card masks (Playwright) ----------
