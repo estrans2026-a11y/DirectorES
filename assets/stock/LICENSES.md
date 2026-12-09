@@ -11,3 +11,4 @@ Note: the photo shows the public building of Chișinău International Airport (s
 | car-usb-c_unsplash-qUOHOaEfOms.jpg | https://unsplash.com/photos/qUOHOaEfOms | Obi (Unsplash) | Unsplash License — free commercial use, no attribution required | Stories «Набір у дорогу» (сторіз 1), «USB-зарядка»; crop excludes the car-maker logo |
 
 Note (2026-12-09): owner asked for Pexels/Unsplash/Magnific stocks without credit lines; earlier Wikimedia CC BY 2.0 images were removed. The airport stock photo is no longer used (carousel CTA = own frame C106). Stock images are illustrative, not our car's actual child seat or USB ports. The child seat shows a small manufacturer label (Graco).
+| coffee-stop_pexels-21619579.jpg | https://www.pexels.com/photo/passenger-drinking-coffee-in-the-car-21619579/ | eda-topsakal (Pexels) | Pexels License — free commercial use, no attribution required | Stories «Дорога до Кишинева», сторіз 5 «Зупинки» |
