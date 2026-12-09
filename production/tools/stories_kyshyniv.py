@@ -39,14 +39,15 @@ def img(name): return f'<img src="file://{FR}/items/{name}.png" style="width:{{w
 def icon(svg): return f'<div class="ic" style="width:{{w}}px;height:{{h}}px">{svg}</div>'
 
 s1 = (sticker(78, 270, 300, 300, -4, img('pillows'), 'подушки', 120, 600)
-      + sticker(470, 300, 200, 200, 3, icon(USB), 'USB-зарядка', 470, 530)
+      + sticker(470, 300, 200, 200, 3, img('usb_stock'), 'USB-зарядка', 470, 530)
       + sticker(762, 262, 240, 350, 5, img('water'), 'вода', 840, 640)
       + '<div style="position:absolute;left:0;right:0;top:660px;text-align:center"><img src="file://' + SYMBOL + '" style="height:64px;margin-bottom:26px"><p class="t" style="font-size:160px">Набір<br>у&nbsp;дорогу</p>'
         '<span class="lbl" style="margin-top:30px;font-size:46px;transform:rotate(-1.5deg)">[ уже в салоні ]</span></div>'
       + sticker(70, 1200, 280, 280, 4, img('plaid'), 'плед', 150, 1512)
-      + sticker(445, 1235, 190, 190, -3, icon(SEAT), 'дитяче крісло*', 405, 1455)
-      + sticker(725, 1200, 280, 280, -4, img('table'), 'столик', 800, 1512)
-      + '<p style="position:absolute;left:64px;right:64px;top:1572px;text-align:center;font-size:28px;font-weight:500;color:rgba(20,20,23,.6)">*Безкоштовно, на&nbsp;запит при бронюванні</p>')
+      + sticker(440, 1225, 200, 200, -3, img('seat_stock'), 'дитяче крісло*', 405, 1455)
+      + sticker(725, 1200, 280, 280, -4, img('table_brand'), 'столик', 800, 1512)
+      + '<p style="position:absolute;left:64px;right:64px;top:1572px;text-align:center;font-size:28px;font-weight:500;color:rgba(20,20,23,.6)">*Безкоштовно, на&nbsp;запит при бронюванні</p>'
+      '<p style="position:absolute;left:64px;right:64px;top:1612px;text-align:center;font-size:18px;font-weight:500;color:rgba(20,20,23,.45)">Фото крісла й&nbsp;USB: Shixart1985 / Wikimedia Commons, CC&nbsp;BY&nbsp;2.0</p>')
 
 STORIES = [
     ('starter', s1),
