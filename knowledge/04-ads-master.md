@@ -48,3 +48,5 @@
 Звіт: `reports/2026-11-27-direct-leads-quality.md`; знання: `12-direct-communication.md`. Коротко: 83 ліди на трансфер з 121 розмови за 90 днів, ~75% — UA ⇄ MD; швидка відповідь удень (~85% ≤1 год), але CTA ~8%, follow-up ~29%, ~45% мовчать після ціни; нічні заявки чекають 7–17 год. Клієнт згадав у рекламі «від 600 $» — перевірити текст креативів.
 
 _Оновлювати з датою та джерелом кожного запису._
+
+- 2026-12-10 | myevent.md — фінальний пакет у Drive «My Event» (https://drive.google.com/drive/folders/1k9AwA6jKGk-0dBT3YFJQcRt5ZbE6LDVM): 8 JPG 1600×1200 + Google Doc «ES-TRANS_myevent_pachet» (https://docs.google.com/document/d/1dtguLNyft92yfAwxVtB6ls-BVW1YmnJXej4cb0zXGzA/edit). Локально: `production/myevent/`. Статус: готово до подачі через myevent.md/parteneriat/.
