@@ -146,7 +146,7 @@ DISS = 0.4
 for i, (kind, n, ss, L, cy, title, line, stab) in enumerate(SLIDES):
     if kind == 'cta':
         out = f'{OUT}/{i+1:02d}_photo_cta.jpg'
-        run(['ffmpeg', '-v', 'error', '-y', '-i', f'{WORK}/cta.png', '-q:v', '2', out]); print('  ->', os.path.basename(out)); continue
+        run(['convert', f'{WORK}/cta.png', '-sampling-factor', '4:4:4', '-quality', '95', out]); print('  ->', os.path.basename(out)); continue
     mask, text = f'{WORK}/{i:02d}_mask.png', f'{WORK}/{i:02d}_text.png'
     if kind == 'montage':   # several clips, soft dissolves only, then seamless loop
         parts = []
@@ -170,7 +170,8 @@ for i, (kind, n, ss, L, cy, title, line, stab) in enumerate(SLIDES):
              '-map', '[v]', '-t', f'{L:.3f}', *VENC, out])
     else:
         out = f'{OUT}/{i+1:02d}_photo_{slug}.jpg'
-        run(['ffmpeg', '-v', 'error', '-y', '-i', g, '-i', mask, '-i', text, '-filter_complex', GLASS, '-map', '[v]',
-             '-frames:v', '1', '-q:v', '2', out])
+        run(['ffmpeg', '-v', 'error', '-y', '-i', g, '-i', mask, '-i', text, '-filter_complex', GLASS.replace('format=yuv420p[v]', 'format=gbrp[v]'), '-map', '[v]',
+             '-frames:v', '1', '-pix_fmt', 'rgb24', out + '.png'])
+        run(['convert', out + '.png', '-sampling-factor', '4:4:4', '-quality', '95', out]); os.remove(out + '.png')
     print('  ->', os.path.basename(out))
 print('done', OUT)
