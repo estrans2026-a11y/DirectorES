@@ -7,7 +7,7 @@ F1=ImageFont.truetype(BR+'fonts/Manrope-ExtraBold.ttf',60)
 F2=ImageFont.truetype(BR+'fonts/Manrope-SemiBold.ttf',36)
 sym=Image.open(BR+'logo-lockup-light-nodesc.png').convert('RGBA'); sym.thumbnail((210,64))
 L=[
-('02_s-class_exterior.jpg','top','Mercedes-Benz S-Class','Sedan de reprezentanță  ·  Transfer VIP  ·  Nunți'),
+('02_s-class_exterior.jpg','top','Mercedes-Benz S-Class','Până la 3 pasageri  ·  Transfer VIP  ·  Nunți'),
 ('03_s-class_salon_spate.jpg','bottom','S-Class  ·  Locurile din spate','Piele premium  ·  Ecrane individuale  ·  Apă la bord'),
 ('04_s-class_salon_fata.jpg','bottom','S-Class  ·  Salonul','Confort de clasă business pe tot drumul'),
 ('05_v-class_exterior.jpg','top','Mercedes-Benz V-Class','Până la 6 pasageri  ·  Familie, nași, invitați'),
