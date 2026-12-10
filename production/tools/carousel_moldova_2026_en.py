@@ -1,14 +1,16 @@
 """EN carousel «Moldova 2026» (7 x 1080x1350, dark glass). Hook stat: UN Tourism World Tourism Barometer — Moldova international arrivals
 +25% Jan–Jun 2026, fastest in Europe (Europe +3%); reported by bne IntelliNews / Radio Moldova (checked 2026-12-09). CTA: book transfers for 2027."""
-import json, os, subprocess
+import json, os, subprocess, sys
+VAR = sys.argv[1] if len(sys.argv) > 1 else 'ig'   # ig | li (LinkedIn PDF)
 ROOT = '/home/user/DirectorES'
 CL = f'{ROOT}/assets/clients-2026-12-tours'
-OUT = f'{ROOT}/assets/carousel-2026-12-09-moldova-2026-en'
-WORK = '/home/user/footage/tours/html_car'; os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
+OUT = f'{ROOT}/assets/carousel-2026-12-09-moldova-2026-en' + ('/linkedin' if VAR == 'li' else '')
+WORK = '/home/user/footage/tours/html_car_' + VAR; os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
 MAN = f'{ROOT}/assets/brand/fonts/Manrope-VariableFont_wght.ttf'
 BEB = f'{ROOT}/assets/brand/fonts/BebasNeue-Regular.ttf'
 SYM = f'{ROOT}/assets/brand/symbol-light-2026-12-07.png'
 AIR = f'{ROOT}/assets/stock/chisinau-airport_own-C106.jpg'
+ST = f'{ROOT}/assets/stock'
 N = 7
 CSS = f"""@font-face{{font-family:'Manrope';src:url('file://{MAN}');font-weight:200 800}}
 @font-face{{font-family:'Bebas';src:url('file://{BEB}')}}
@@ -17,7 +19,7 @@ html,body{{width:1080px;height:1350px;overflow:hidden;background:#000}}
 body{{font-family:'Manrope',sans-serif;color:#F6F4F2;-webkit-font-smoothing:antialiased;position:relative}}
 .bg{{position:absolute;inset:-120px;width:1320px;height:1590px;object-fit:cover;filter:blur(56px) brightness(.4) saturate(.8)}}
 .shade{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.15) 40%,rgba(0,0,0,.55))}}
-.frame{{position:absolute;left:84px;right:84px;top:84px;height:560px;border-radius:40px;overflow:hidden;border:1px solid rgba(246,244,242,.2)}}
+.frame{{position:absolute;left:40px;right:40px;top:40px;height:780px;border-radius:40px;overflow:hidden;border:1px solid rgba(246,244,242,.2)}}
 .frame img{{width:100%;height:100%;object-fit:cover}}
 .glass{{position:absolute;left:84px;right:84px;background:rgba(20,20,23,.58);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);
 border:1px solid rgba(246,244,242,.2);border-radius:40px;padding:36px 44px 40px}}
@@ -38,16 +40,21 @@ def bg(img): return f'<img class="bg" src="file://{img}"><div class="shade"></di
 def head(i, lbl): return f'<div class="head"><span class="lbl">{lbl}</span><span>{i:02d} / {N:02d}</span></div>'
 def photo_slide(i, img, pos, lbl, t, l, extra=''):
     return (bg(img) + f'<div class="frame"><img src="file://{img}" style="object-position:{pos}"></div>'
-            f'<div class="glass" style="top:676px">{head(i, lbl)}<p class="t">{t}</p><p class="l">{l}</p>{extra}</div>')
+            f'<div class="glass" style="top:742px;left:40px;right:40px;padding:34px 48px 40px">{head(i, lbl)}<p class="t">{t}</p><p class="l">{l}</p>{extra}</div>')
 S = []
-S.append(('hook', bg(AIR) + f'<div class="frame" style="height:470px"><img src="file://{AIR}" style="object-position:50% 40%"></div>'
-          f'<div class="glass" style="top:586px">{head(1, "[ Moldova, 2026 ]")}'
-          '<p class="t" style="font-size:210px;line-height:.85;margin-top:18px" class="a"><span class="a">+25%</span></p>'
-          '<p class="t" style="font-size:84px;margin-top:4px">Europe’s fastest-growing<br>destination this year</p>'
+S.append(('hook', bg(AIR) + f'<div class="frame" style="height:640px"><img src="file://{AIR}" style="object-position:50% 40%"></div>'
+          f'<div class="glass" style="top:560px;left:40px;right:40px;padding:34px 48px 40px">{head(1, "[ Moldova, 2026 ]")}'
+          '<p class="t" style="font-size:190px;line-height:.85;margin-top:14px"><span class="a">+25%</span></p>'
+          '<p class="t" style="font-size:80px;margin-top:4px">Europe’s fastest-growing<br>destination this year</p>'
           '<p class="l" style="font-size:28px">International arrivals, January–June&nbsp;2026. Europe overall: +3%.</p>'
           '<p class="src">Source: UN Tourism, World Tourism Barometer</p></div>'))
-S.append(('why', photo_slide(2, f'{CL}/13.png', '50% 60%', '[ why people come ]', 'Wine, monasteries,<br><span class="a">old villages</span>',
-          'Cricova’s wine cellars, Old&nbsp;Orhei and&nbsp;village houses, all a&nbsp;short drive from Chișinău.')))
+S.append(('why', bg(f'{ST}/wine-cellar_unsplash-cqnsDIh7QtA.jpg') +
+          f'<div class="frame" style="right:auto;width:560px"><img src="file://{ST}/wine-cellar_unsplash-cqnsDIh7QtA.jpg" style="object-position:50% 60%"></div>'
+          f'<div class="frame" style="left:616px;height:380px"><img src="file://{ST}/grapes_unsplash-aR_4KHCeqE4.jpg" style="object-position:50% 45%"></div>'
+          f'<div class="frame" style="left:616px;top:436px;height:384px"><img src="file://{CL}/13.png" style="object-position:50% 55%"></div>'
+          f'<div class="glass" style="top:742px;left:40px;right:40px;padding:34px 48px 40px">{head(2, "[ why people come ]")}'
+          '<p class="t">Wine cellars, monasteries,<br><span class="a">old villages</span></p>'
+          '<p class="l">Underground cellars like Cricova, Old&nbsp;Orhei and&nbsp;village houses, a&nbsp;short drive from Chișinău.</p></div>'))
 S.append(('guests', photo_slide(3, f'{CL}/11.png', '50% 50%', '[ who came with us ]', 'Guests from Spain<br><span class="a">and Cyprus</span>',
           'Both groups had airport transfers both ways and&nbsp;tours: Cricova, Old&nbsp;Orhei and&nbsp;more.')))
 S.append(('reviews', bg(f'{CL}/13.png') +
@@ -72,7 +79,7 @@ S.append(('cta', bg(AIR) +
           '<span class="lbl" style="margin-top:34px">[ planning Moldova in 2027? ]</span>'
           '<p class="t" style="font-size:150px">Book your<br>transfer <span class="a">now</span></p>'
           '<p class="l">Send us your dates and&nbsp;group size. We’ll plan the&nbsp;route, book tours and&nbsp;a&nbsp;restaurant, and&nbsp;send you the&nbsp;price.</p>'
-          '<span class="pill">Message ES TRANS in Direct</span></div>'))
+          + ('<span class="pill">Message ES TRANS in Direct</span></div>' if VAR == 'ig' else '<span class="pill">Send us a message · estranss.com</span></div>')))
 pages = []
 for i, (key, body) in enumerate(S):
     h = f'{WORK}/c{i+1:02d}.html'
@@ -87,4 +94,7 @@ pw = subprocess.run(['node', '-e', "console.log(require.resolve('playwright'))"]
 subprocess.run(['node', js, pw, json.dumps([p[:2] for p in pages])], check=True)
 for i, (_, png, key) in enumerate(pages):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', png, '-q:v', '2', f'{OUT}/{i+1:02d}_{key}.jpg'], check=True, stdin=subprocess.DEVNULL)
+if VAR == 'li':
+    jpgs = [f'{OUT}/{i+1:02d}_{k}.jpg' for i, (_, _, k) in enumerate(pages)]
+    subprocess.run(['convert', *jpgs, '-quality', '90', f'{OUT}/ES-TRANS_Moldova-2026_LinkedIn.pdf'], check=True)
 print('done', OUT)
