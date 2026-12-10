@@ -15,15 +15,15 @@ LOCK = Image.open('/home/user/DirectorES/assets/brand/logo-lockup-light-nodesc.p
 # (src, in, dur) — v5 segments re-ordered like the reference; CTA on the feet shot
 EDIT = [(V5, 14.05, 2.45), (V5, 0.35, 2.75), (V5, 3.45, 1.80), (V5, 5.90, 1.65), (V5, 7.55, 1.10),
         (V5, 8.90, 1.25), (V5, 10.45, 1.85), (FEET, 0.2, 3.75)]
-VERS = {   # company voice (Sofia) — on-screen text = voice-over; no first-person "client" lines in ads
- 'UA-MD': dict(route='УКРАЇНА → МОЛДОВА', hook=['Більше ніяких', '{АВТОБУСІВ}', 'до Кишинева'],
-   items=['Заберемо\n[просто від дому]', 'Зупинки —\n[коли вам зручно]', '[Плед, подушка,]\n[вода, зарядка]',
-          'Кордон — [у теплі]', 'Можна [попрацювати]', 'і приїхати [свіжою]'],
-   cta=['ЇДЕТЕ В МОЛДОВУ', '[НА СВЯТА?]'], cta_sub='Напишіть у Direct дату й місто —\nзаберемо вас від дверей', cta_note=None),
- 'MD-UA': dict(route='МОЛДОВА → УКРАЇНА', hook=['Прилетіли', 'в Кишинів?', '{АВТОБУС} не', 'потрібен'],
-   items=['Зустрінемо\n[просто в аеропорту]', 'Рейс затримався?\n[Почекаємо без доплати]', '[Плед, подушка,]\n[вода, зарядка]',
-          'Кордон — [у теплі]', 'Можна [попрацювати]', 'До дверей —\n[без передоплати]'],
-   cta=['ЛЕТИТЕ', '[В КИШИНІВ?]'], cta_sub='Напишіть у Direct дату рейсу й місто —\nми вас зустрінемо', cta_note='Без передоплати'),
+VERS = {   # company voice (Sofia) — on-screen text = voice-over (v2 texts, 10.12)
+ 'UA-MD': dict(route='УКРАЇНА → МОЛДОВА', hook=['Поки інші', 'трясуться', '{в автобусі}…', '[ви висипаєтесь]'],
+   items=['Машина приїде\n[до вашого під’їзду]', 'Ваш маршрут,\n[а не розклад]', '[Працюйте]\nабо [читайте]',
+          'Кордон — [у теплі]', 'Вода й зарядка — [поруч]', 'І в аеропорт —\n[свіжою]'],
+   cta=['ЇДЕТЕ В МОЛДОВУ', '[НА СВЯТА?]'], cta_sub='Напишіть у Direct дату й місто —\nмашина приїде до дверей', cta_note=None),
+ 'MD-UA': dict(route='МОЛДОВА → УКРАЇНА', hook=['Після перельоту —', 'ще й {в автобус}?', '[Ні, дякую]'],
+   items=['Зустрінемо\n[в аеропорту]', 'Рейс затримався?\n[Чекаємо без доплати]', '[Працюйте]\nабо [читайте]',
+          'Кордон — [у теплі]', 'Вода й зарядка — [поруч]', 'До дверей дому —\n[без передоплати]'],
+   cta=['ЛЕТИТЕ', '[В КИШИНІВ?]'], cta_sub='Напишіть у Direct дату рейсу й місто —\nзустрінемо й довеземо додому', cta_note='Без передоплати'),
 }
 
 def rich_line(draw, sh, x, y, line, f, base=WH):
@@ -47,7 +47,7 @@ def hook_img(lines):
     while max(T.tracked_width(plain(l).upper(), T.font('Manrope-ExtraBold.ttf', sz)) for l in lines) > 1080-2*T.X0: sz -= 4
     f = T.font('Manrope-ExtraBold.ttf', sz); lh = int(sz*1.11)
     img = Image.new('RGBA', (1080, 1920), (0, 0, 0, 0))
-    g = np.zeros((760, 1080, 4), np.uint8); g[..., 3] = (np.linspace(1, 0, 760)**0.8*215)[:, None].astype(np.uint8); img.alpha_composite(Image.fromarray(g))
+    g = np.zeros((1000, 1080, 4), np.uint8); g[..., 3] = (np.linspace(1, 0, 1000)**0.55*235)[:, None].astype(np.uint8); img.alpha_composite(Image.fromarray(g))
     txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
     y = 300
     for l in lines:
