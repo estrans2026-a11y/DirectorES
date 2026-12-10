@@ -19,6 +19,7 @@
 - Бронювання в Meta не відстежуються → потрібен ручний облік lead-to-booking.
 
 ## Можливі партнерські канали
+- **myevent.md (Chirie Auto)** — 2026-12-10: підготовлено оголошення RO + 11 фото 1600×1200 (банер 01) у Drive «My Event» https://drive.google.com/drive/folders/1k9AwA6jKGk-0dBT3YFJQcRt5ZbE6LDVM. Подача — через форму https://myevent.md/parteneriat/. Конкурент «Rent Mercedes» на сайті: від 65 € / 8 год; Retro Auto: 50 €/год, весільний пакет 300 €.
 - **B2B outreach (Gmail):**
   - Готелі: 16 листів 2026-11-30 (Sofia Eșanu). Bristol — відмова (є партнер), відповіли «резервом». Jolly Alon — адреса reservations@jollyalon.com не існує (bounce), потрібна інша. Radisson Blu — драфт не надіслано. 2026-12-03: 14 драфтів-follow-up з тарифами в тих самих тредах.
   - 2026-12-03: 12 драфтів з комісією 10–15% — туризм (Visit Moldova, Incoming.md, Solei, Moldova Tours, MoldovaToVisit), весілля (Alina Ciobanu, Event Republic, Special.md, Marry.md), події/артисти (BisConcert, Moldova-Concert, BnMusic). Контакти з вебпошуку, не перевірені.
