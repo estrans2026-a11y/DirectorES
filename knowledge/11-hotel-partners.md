@@ -41,3 +41,8 @@
 | Courtyard by Marriott | +373 22 203 203 |
 | Klassik | klassikhotel.md |
 | Tulip Residence & Spa | +373 690 49 049 |
+
+## Турагенції / DMC
+| Компанія | Контакт | Статус |
+|---|---|---|
+| Enjoy Moldova by Solei Tourism (MS TRAVEL GROUP SRL) | Natalia Cerempei, Sales manager Incoming & Business Travel; nataliacerempei@solei.md, cc incoming@solei.md | 2026-12-09: просять детальну пропозицію (автопарк, рік, місткість, ціни на трансфери й екскурсії). 2026-12-10: чернетку відповіді з тарифами 6a створено в Gmail, **не надіслано**. ⚠️ Kia Carnival: рік і місткість невідомі |
