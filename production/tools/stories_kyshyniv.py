@@ -70,12 +70,12 @@ for i, (key, data) in enumerate(STORIES):
     pages.append((h, f'{WORK}/s{i+1:02d}.png'))
 js = f'{WORK}/shoot.js'
 open(js, 'w').write("""const { chromium } = require(process.argv[2]); const jobs = JSON.parse(process.argv[3]);
-(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 2 });
 for (const [html, png] of jobs) { await p.goto('file://' + html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
 await p.screenshot({ path: png }); } await b.close(); })();""")
 pw = subprocess.run(['node', '-e', "console.log(require.resolve('playwright'))"], capture_output=True, text=True).stdout.strip()
 subprocess.run(['node', js, pw, json.dumps(pages)], check=True)
 names = ['nabir-u-dorogu', 'start', 'spravy', 'vidpochynok', 'zupynky', 'aeroport-cta']
 for i, (_, png) in enumerate(pages):
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', png, '-q:v', '2', f'{OUT}/{i+1:02d}_{names[i]}.jpg'], check=True, stdin=subprocess.DEVNULL)
+    subprocess.run(['convert', png, '-filter', 'Lanczos', '-resize', '50%', '-sampling-factor', '4:4:4', '-quality', '95', f'{OUT}/{i+1:02d}_{names[i]}.jpg'], check=True)
 print('done', OUT)
