@@ -19,15 +19,17 @@ Pentru ce ne puteți comanda:
 Plata: numerar, transfer bancar sau criptomonedă.
 
 OFERTE (blocuri cu preț)
-1. Transfer în Chișinău / aeroport — de la 45 €
-   Mașină premium cu șofer, monitorizarea zborului, așteptare gratuită la întârzierea avionului.
+1. Pachet Nuntă — 300 €
+   Mașina vă așteaptă toată ziua: acasă la miri → cununia la biserică → ședința foto → restaurant → drumul spre casă seara. Fără grija transportului în cea mai importantă zi.
 
 2. Mașină cu șofer pentru o zi — 250 €
-   Până la 250 km într-o zi: nuntă, ședință foto, eveniment, tur prin Moldova. Între 250 și 500 km — 350 €.
+   Până la 150 km: eveniment, ședință foto, cumetrie, tur prin Moldova. Peste 150 km — tarif suplimentar, la cerere.
 
-3. Transferuri peste hotare (preț pentru o mașină, o direcție)
-   Iași — 300 € · Odesa — 450 € · București — 900 € · Kiev — 1100 €. Tiraspol — 160 €.
-   Dus-întors: reducere 15%.
+3. Transfer în Chișinău / aeroport — de la 45 €
+   Pentru invitați, nași și părinți. Monitorizarea zborului, așteptare gratuită la întârzierea avionului. Drum spre casă după eveniment — tot de la 45 €.
+
+4. Invitați din străinătate (preț pentru o mașină, o direcție)
+   Iași — 300 € · Odesa — 450 € · București — 900 € · Kiev — 1100 €. Tiraspol — 160 €. Dus-întors: reducere 15%.
 
 CONTACTE
 Telefon / WhatsApp / Viber / Telegram: +373 68 969 977
