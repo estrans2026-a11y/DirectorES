@@ -57,3 +57,5 @@
 - Кандидати (прев'ю надіслано власнику): Mixkit #985 Christmas Lullaby, #866 Christmas Stars, #926 Christmas Away from Home, #867 December Treats, #93 Tinsel and Mistletoe, #862 Christmas Gifts, #916 See You Next Christmas, #1073 Our Journey.
 
 - **Gmail MCP переписує посилання** (2026-12-04): будь-який URL у драфті (і в тексті, і в href) стає `google.com/url?q=...`. Не вставляти посилання через конектор; сайт додавати вручну в Gmail або підписом. Листи готелям від 30.11 уже пішли з таким «зламаним» посиланням.
+
+- 2026-12-10 | Google Drive MCP `download_file_content` **не завантажує файли >10 MB** (ліміт Google; повтор не допомагає). Відео з Drive (MOV/MP4 >10 MB) не можна скачати в сесію. Обхід: власниця сама робить скріншоти з відео або кладе обрізані копії <10 MB. Джерело: спроба 2026-12-10 («Summer b-roll2»).
