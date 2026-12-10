@@ -38,8 +38,8 @@ Site: estranss.com
 ORDINEA FOTOGRAFIILOR (prima = copertă)
 01_banner_es-trans.jpg (copertă / banner)
 02_s-class_exterior.jpg
-03_s-class_salon_volan.jpg
-04_s-class_ambient.jpg
+03_s-class_salon_spate.jpg
+04_s-class_salon_fata.jpg
 05_v-class_exterior.jpg
 06_v-class_salon.jpg
 07_v-class_salon_lateral.jpg
