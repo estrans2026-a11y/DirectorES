@@ -42,8 +42,8 @@ def photo_slide(i, img, pos, lbl, t, l, extra=''):
     return (bg(img) + f'<div class="frame"><img src="file://{img}" style="object-position:{pos}"></div>'
             f'<div class="glass" style="top:742px;left:40px;right:40px;padding:34px 48px 40px">{head(i, lbl)}<p class="t">{t}</p><p class="l">{l}</p>{extra}</div>')
 S = []
-S.append(('hook', bg(AIR) + f'<div class="frame" style="height:640px"><img src="file://{AIR}" style="object-position:50% 40%"></div>'
-          f'<div class="glass" style="top:560px;left:40px;right:40px;padding:34px 48px 40px">{head(1, "[ Moldova, 2026 ]")}'
+S.append(('hook', bg(AIR) + f'<div class="frame" style="height:760px"><img src="file://{AIR}" style="object-position:50% 40%"></div>'
+          f'<div class="glass" style="bottom:40px;left:40px;right:40px;padding:34px 48px 40px">{head(1, "[ Moldova, 2026 ]")}'
           '<p class="t" style="font-size:190px;line-height:.85;margin-top:14px"><span class="a">+25%</span></p>'
           '<p class="t" style="font-size:80px;margin-top:4px">Europe’s fastest-growing<br>destination this year</p>'
           '<p class="l" style="font-size:28px">International arrivals, January–June&nbsp;2026. Europe overall: +3%.</p>'
