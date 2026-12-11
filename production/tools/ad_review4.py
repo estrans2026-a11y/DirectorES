@@ -72,6 +72,23 @@ def tmap(segs, base):
             acc += b-a
         return acc
     return f
+def fit2(subs, xl, xr):
+    """split subtitle chunks that would need more than 2 lines in the subtitle area (prefer a break after a comma)"""
+    import titles_v2b as B
+    f = T.font('Manrope-ExtraBold.ttf', S.FS); out = []
+    def nl(toks): return len(B.wrap(' '.join(t.replace(' ', '\u00a0') for t, _ in toks), f, xr-xl))
+    for s_ in subs:
+        todo = [s_]
+        while todo:
+            c = todo.pop(0); tk = c['tokens']
+            if nl(tk) <= 2 or len(tk) < 2: out.append(c); continue
+            cand = [k for k in range(1, len(tk)) if nl(tk[:k]) <= 2]
+            com = [k for k in cand if tk[k-1][0].endswith(',')]
+            k = max(com) if com else max(cand)
+            first = dict(tokens=tk[:k], a=c['a'], b=round(tk[k][1]-0.06, 2))
+            rest = dict(tokens=[(tk[k][0][0].upper()+tk[k][0][1:] if False else tk[k][0], tk[k][1])]+tk[k+1:], a=round(tk[k][1]-0.05, 2), b=c['b'])
+            out.append(first); todo.insert(0, rest)
+    return out
 _cc = {}
 def cc(src, a, d, hdr):
     k = (src, round(a, 2), round(d, 2))
@@ -143,6 +160,7 @@ def build(vk, hk, fk):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(f), '-map', '[bg]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', tmp+'bg.mp4'], check=True)
     wm = [[w, round(m(a), 3), round(m(b), 3)] for w, a, b in ws if b0-0.01 <= a < b1]
     subs = A1.chunks(wm, hl+gap-0.01, 0.0)
+    subs = fit2(subs, F['circ'][0]+F['circ'][2]+30, W-T.X0)
     for s_ in subs: s_['b'] = min(s_['b'], total-CTA-0.05)
     ovl = [(0, total-CTA, R['header']), (0, hl, R['hook']), (0, hl+gap+body, R['circle'])] + [(s_['a'], s_['b'], R['subs']) for s_ in subs]
     bad = FS.verify(tmp+'bg.mp4', ovl, total, W, H, step=0.1)
