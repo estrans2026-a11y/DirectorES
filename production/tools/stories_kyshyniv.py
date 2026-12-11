@@ -50,9 +50,9 @@ s1 = (sticker(78, 270, 300, 300, -4, img('pillows'), 'подушки', 120, 600)
 
 STORIES = [
     ('starter', s1),
-    ('C377_0.8', ('[ 01 · старт ]', 'Забираємо<br>від дверей', 'Без вокзалів і&nbsp;пересадок. У&nbsp;салоні тільки ви і&nbsp;ваші&nbsp;люди.', '50% 62%')),
-    ('C383_3.0', ('[ 02 · справи ]', 'Встигнути<br>попрацювати', 'Ноутбук на&nbsp;коліна, телефон на&nbsp;зарядку. <span style="white-space:nowrap">USB-зарядка</span> є&nbsp;в&nbsp;салоні.', '50% 55%')),
-    ('C388_2.9', ('[ 03 · відпочинок ]', 'А&nbsp;потім<br>поспати', 'Плед і&nbsp;подушки вже чекають у&nbsp;салоні. Брати свої&nbsp;не&nbsp;треба.', '50% 62%')),
+    ('PH_0444', ('[ 01 · старт ]', 'Забираємо<br>від дверей', 'Без вокзалів і&nbsp;пересадок. У&nbsp;салоні тільки ви і&nbsp;ваші&nbsp;люди.', '50% 62%')),
+    ('PH_0464', ('[ 02 · справи ]', 'Встигнути<br>попрацювати', 'Ноутбук на&nbsp;коліна, телефон на&nbsp;зарядку. <span style="white-space:nowrap">USB-зарядка</span> є&nbsp;в&nbsp;салоні.', '50% 55%')),
+    ('PH_0477', ('[ 03 · відпочинок ]', 'А&nbsp;потім<br>поспати', 'Плед і&nbsp;подушки вже чекають у&nbsp;салоні. Брати свої&nbsp;не&nbsp;треба.', '96% 55%')),
     ('STOCK_stop', ('[ 04 · зупинки ]', 'Зупинки,<br>коли треба', 'Кава, перекус чи&nbsp;прогулянка. Маршрут і&nbsp;зупинки погоджуємо заздалегідь.', '50% 55%')),
     ('C106_2.9', ('[ 05 · на місці ]', 'Аеропорт<br>Кишинева', 'Від ваших дверей до&nbsp;терміналу. Напишіть дату й&nbsp;місто, скажемо ціну.', '50% 38%')),
 ]
@@ -63,7 +63,7 @@ for i, (key, data) in enumerate(STORIES):
         lbl, t, l, pos = data
         pill = '<span class="pill">Написати в Direct</span>' if i == N - 1 else ''
         foot = FOOT
-        body = (f'<div class="frame"><img src="file://{FR}/fr/{key}.png" style="object-position:{pos}"></div>{pill}'
+        body = (f'<div class="frame"><img src="file://{FR}/fr/{key}{".jpg" if key.startswith("PH_") else ".png"}" style="object-position:{pos}"></div>{pill}'
                 f'<div class="txt"><span class="lbl">{lbl}</span><p class="t">{t}</p><p class="l">{l}</p></div>')
     h = f'{WORK}/s{i+1:02d}.html'
     open(h, 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}{foot}</body></html>')
