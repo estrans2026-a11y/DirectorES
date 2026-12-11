@@ -6,16 +6,18 @@ import titles as T
 import titles_v2b as B
 FS = 60; LH = 74; BOTTOM = 300            # text bottom inside the band (band top = SUB_Y) -> 930+300 = 1230 < 1245
 FADE = 0.12
+XL = None; XR = None          # optional horizontal range for the subtitle block (default: full width minus margins)
 
 def layout(tokens, W):
     f = T.font('Manrope-ExtraBold.ttf', FS)
-    lines = B.wrap(' '.join(t for t, _ in tokens), f, W-2*T.X0)
+    xl = XL if XL is not None else T.X0; xr = XR if XR is not None else W-T.X0
+    lines = B.wrap(' '.join(t for t, _ in tokens), f, xr-xl)
     # map wrapped lines back to token indices (wrap only regroups words)
     pos, k = [], 0
     nlines = len(lines)
     y0 = BOTTOM - LH*2                     # first line always at the same y (top-anchored, max 2 lines)
     for li, l in enumerate(lines):
-        ws = l.split(' '); lw = T.tracked_width(l, f); x = (W-lw)/2
+        ws = l.split(' '); lw = T.tracked_width(l, f); x = xl+(xr-xl-lw)/2
         for w in ws:
             pos.append((x, y0+li*LH, w)); x += T.tracked_width(w+' ', f)
             k += 1
