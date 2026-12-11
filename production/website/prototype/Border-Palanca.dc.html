@@ -8,64 +8,88 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#0B0B0D}
 a{color:#D6D0C4}a:hover{color:#F6F4F2}
+.w{max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
+.wa{background:#25D366;color:#0B0B0D;text-decoration:none;font-weight:800;padding:16px 24px;border-radius:12px;display:inline-block}
+.gh{border:1px solid #D6D0C4;color:#F6F4F2;text-decoration:none;font-weight:700;padding:15px 24px;border-radius:12px;display:inline-block}
+.ey{font-family:'Bebas Neue',sans-serif;letter-spacing:3px;color:#D6D0C4;font-size:22px}
+.mu{color:#A8A39A}
+.cd{background:#141417;border:1px solid #26262B;border-radius:20px;overflow:hidden}
+.ph{width:100%;object-fit:cover;display:block}
+.pr{color:#D6D0C4;font-weight:800}
+.h2{margin:0;font-size:36px;line-height:1.1;font-weight:800}
+.fq{border-bottom:1px solid #26262B;padding:18px 0}
 </style>
 </helmet>
-<div style="font-family: Manrope, sans-serif; background: #0B0B0D; color: #F6F4F2; min-height: 100vh">
+<div style="font-family: Manrope, sans-serif; background: #0B0B0D; color: #F6F4F2">
+<dc-import name="Header" hint-size="100%,96px"></dc-import>
 
-<header style="border-bottom: 1px solid #26262B">
-<div style="max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; justify-content: space-between">
-<a href="Main.dc.html" style="color: #F6F4F2; text-decoration: none; font-weight: 800; font-size: 24px; letter-spacing: 1px">ES TRANS</a>
-<div style="display: flex; gap: 4px; font-size: 13px; font-weight: 700"><span style="padding: 6px 8px; color: #A8A39A">EN</span><span style="padding: 6px 8px; color: #A8A39A">RO</span><span style="padding: 6px 8px; background: #26262B; border-radius: 6px">UK</span><span style="padding: 6px 8px; color: #A8A39A">RU</span></div>
-<a href="https://wa.me/380733024813" style="background: #25D366; color: #0B0B0D; text-decoration: none; font-weight: 800; font-size: 15px; padding: 12px 18px; border-radius: 10px">WhatsApp</a>
+<section style="position: relative; overflow: hidden">
+<img src="/_blob/f9d0a38bd2c9b0fd0789c8f380c48c0a" alt="Mercedes S-Class ES TRANS уночі" class="ph" style="position: absolute; inset: 0; height: 100%">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,13,0.96) 0%, rgba(11,11,13,0.75) 55%, rgba(11,11,13,0.3) 100%)"></div>
+<div class="w" style="position: relative; padding-top: 40px; padding-bottom: 88px; display: flex; flex-direction: column; gap: 22px">
+<nav aria-label="Хлібні крихти" class="mu" style="font-size: 14px"><a href="Main.dc.html" style="text-decoration: none">Головна</a> / <a href="Borders.dc.html" style="text-decoration: none">Кордони</a> / Паланка</nav>
+<span class="ey">Кордон Паланка · 24/7</span>
+<h1 style="margin: 0; font-size: 56px; line-height: 1.05; font-weight: 800; max-width: 760px">Трансфер з кордону Паланка до аеропорту Кишинева</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #E4E0D8; max-width: 640px">Перейшли кордон Паланка пішки чи автобусом? Водій ES TRANS зустрічає на молдовському боці й везе до аеропорту Кишинева або за будь-якою адресою в Молдові. Від <b>150 $</b> за авто, цілодобово.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="https://wa.me/380733024813" class="wa">Замовити в WhatsApp</a><a href="https://t.me/estransfers" class="gh">Telegram</a></div>
+<span class="mu" style="font-size: 13px">Оновлено: 11.12.2026</span>
 </div>
-</header>
+</section>
 
-<main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 72px; display: flex; flex-direction: column; gap: 40px">
-<nav aria-label="Хлібні крихти" style="font-size: 14px; color: #A8A39A"><a href="Main.dc.html" style="text-decoration: none">Головна</a> / Кордони / Паланка</nav>
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px; align-items: start">
-<div style="display: flex; flex-direction: column; gap: 18px">
-<h1 style="margin: 0; font-size: 48px; line-height: 1.08; font-weight: 800">Трансфер з кордону Паланка до аеропорту Кишинева</h1>
-<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #CFCAC1">Перейшли кордон Паланка пішки чи автобусом? Водій ES TRANS зустріне вас на молдовському боці й відвезе до аеропорту Кишинева або за будь-якою адресою. Від <b style="color: #F6F4F2">150 $</b>, цілодобово.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href="https://wa.me/380733024813" style="background: #25D366; color: #0B0B0D; text-decoration: none; font-weight: 800; padding: 15px 22px; border-radius: 12px">Замовити в WhatsApp</a>
-<a href="https://t.me/estransfers" style="border: 1px solid #D6D0C4; color: #F6F4F2; text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 12px">Telegram</a>
-</div>
-</div>
-<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #141417; border: 1px solid #26262B; border-radius: 20px; color: #A8A39A; display: flex; align-items: center; justify-content: center; font-size: 14px">Фото авто / зустрічі на кордоні</div>
-</div>
-
+<section class="w" style="padding-top: 56px; padding-bottom: 32px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
-<div style="background: #141417; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #A8A39A">Де зустрічаємо</span><span style="font-weight: 800; font-size: 18px">Молдовський бік, Паланка</span></div>
-<div style="background: #141417; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #A8A39A">До аеропорту</span><span style="font-weight: 800; font-size: 18px">[км · год — Google Maps]</span></div>
-<div style="background: #141417; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #A8A39A">Ціна</span><span style="font-weight: 800; font-size: 18px">від 150 $ за авто</span></div>
-<div style="background: #141417; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #A8A39A">Графік</span><span style="font-weight: 800; font-size: 18px">24/7, під ваш час</span></div>
-</div>
-
-<section style="display: flex; flex-direction: column; gap: 16px">
-<h2 style="margin: 0; font-size: 30px; font-weight: 800">Інші кордони</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
-<div style="border: 1px solid #3A3A40; border-radius: 14px; padding: 20px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 700">Старокозаче → аеропорт</span><span style="color: #D6D0C4; font-weight: 800">від 150 $</span></div>
-<div style="border: 1px solid #3A3A40; border-radius: 14px; padding: 20px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 700">Могилів-Подільський → аеропорт</span><span style="color: #D6D0C4; font-weight: 800">від 300 $</span></div>
-<a href="Route-Kyiv.dc.html" style="text-decoration: none; color: #F6F4F2; border: 1px solid #3A3A40; border-radius: 14px; padding: 20px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 700">Через Паланку: Київ ↔ Кишинів</span><span style="color: #D6D0C4; font-weight: 800">від 250 €</span></a>
+<div class="cd" style="padding: 22px; display: flex; flex-direction: column; gap: 6px"><span class="mu" style="font-size: 13px">Де зустрічаємо</span><span style="font-weight: 800; font-size: 18px">Молдовський бік пункту Паланка</span></div>
+<div class="cd" style="padding: 22px; display: flex; flex-direction: column; gap: 6px"><span class="mu" style="font-size: 13px">До аеропорту</span><span style="font-weight: 800; font-size: 18px">[км · год — Google Maps]</span></div>
+<div class="cd" style="padding: 22px; display: flex; flex-direction: column; gap: 6px"><span class="mu" style="font-size: 13px">Ціна</span><span style="font-weight: 800; font-size: 18px">від 150 $ за авто</span></div>
+<div class="cd" style="padding: 22px; display: flex; flex-direction: column; gap: 6px"><span class="mu" style="font-size: 13px">Графік</span><span style="font-weight: 800; font-size: 18px">24/7, під ваш рейс</span></div>
 </div>
 </section>
 
-<section style="display: flex; flex-direction: column; gap: 4px">
-<h2 style="margin: 0 0 10px; font-size: 30px; font-weight: 800">Питання</h2>
-<div style="border-bottom: 1px solid #26262B; padding: 14px 0"><span style="font-weight: 700; font-size: 17px">Як водій мене знайде?</span><p style="margin: 8px 0 0; color: #A8A39A">Ви пишете в месенджер, коли проходите контроль; водій надсилає точку зустрічі й номер авто.</p></div>
-<div style="border-bottom: 1px solid #26262B; padding: 14px 0"><span style="font-weight: 700; font-size: 17px">Встигну на рейс?</span><p style="margin: 8px 0 0; color: #A8A39A">Скажіть час рейсу — порадимо, коли виїжджати з урахуванням черги на кордоні.</p></div>
-<div style="border-bottom: 1px solid #26262B; padding: 14px 0"><span style="font-weight: 700; font-size: 17px">Можна в інший бік — з аеропорту до кордону?</span><p style="margin: 8px 0 0; color: #A8A39A">Так, і далі в Україну: Одеса, Київ, Вінниця, Дніпро.</p></div>
+<section class="w" style="padding-top: 40px; padding-bottom: 56px">
+<div class="cd" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr))">
+<img src="/_blob/74f92c436c8fc284c692a539ca83cded" alt="Задній ряд Mercedes S-Class: шкіра, вода, екрани" class="ph" style="height: 100%; min-height: 380px">
+<div style="padding: 44px; display: flex; flex-direction: column; gap: 18px">
+<span class="ey">Як це працює</span>
+<h2 class="h2">Від кордону до гейту без пересадок</h2>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; color: #E4E0D8">
+<li>Пишете нам дату, приблизний час і рейс.</li>
+<li>Підтверджуємо ціну й водія.</li>
+<li>Після контролю повідомляєте, що вийшли на молдовський бік.</li>
+<li>Водій забирає вас і везе до аеропорту Кишинева.</li>
+</ol>
+<div style="background: #1E1D1A; border: 1px solid #4A463E; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 800; color: #D6D0C4">Рейс завтра? Ночуйте спокійно</span><span style="font-size: 15px; color: #CFCAC1; line-height: 1.5">Якщо вирішите переночувати в готелі, наступного дня довеземо вас до аеропорту безкоштовно. Авто може бути інше, але до аеропорту ви доїдете.</span></div>
+</div>
+</div>
 </section>
-</main>
+
+<section class="w" style="padding-bottom: 56px">
+<span class="ey">Інші кордони</span><h2 class="h2" style="margin-bottom: 22px">Обирайте зручний пункт</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<a href="Borders.dc.html" class="cd" style="text-decoration: none; color: #F6F4F2; padding: 24px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800; font-size: 18px">Старокозаче → аеропорт</span><span class="pr">від 150 $</span></a>
+<a href="Borders.dc.html" class="cd" style="text-decoration: none; color: #F6F4F2; padding: 24px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800; font-size: 18px">Могилів-Подільський → аеропорт</span><span class="pr">від 300 $</span></a>
+<a href="Route-Kyiv.dc.html" class="cd" style="text-decoration: none; color: #F6F4F2; padding: 24px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800; font-size: 18px">Повний маршрут Київ → Кишинів</span><span class="pr">від 250 €</span></a>
+</div>
+</section>
+
+<section class="w" style="padding-bottom: 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 40px">
+<div><span class="ey">FAQ</span><h2 class="h2">Питання про Паланку</h2></div>
+<div>
+<div class="fq"><span style="font-weight: 800; font-size: 18px">Чи заберете, якщо я перейшов кордон пішки?</span><p class="mu" style="margin: 8px 0 0; line-height: 1.55">Так, саме для цього ця послуга. Чекаємо на молдовському боці.</p></div>
+<div class="fq"><span style="font-weight: 800; font-size: 18px">Як водій мене знайде?</span><p class="mu" style="margin: 8px 0 0; line-height: 1.55">Ви пишете в месенджер, коли пройшли контроль, — водій надсилає точку зустрічі й номер авто.</p></div>
+<div class="fq"><span style="font-weight: 800; font-size: 18px">Встигну на рейс?</span><p class="mu" style="margin: 8px 0 0; line-height: 1.55">Скажіть час рейсу — порадимо, коли бути на кордоні з урахуванням черги.</p></div>
+<div class="fq"><span style="font-weight: 800; font-size: 18px">Можна заночувати й поїхати в аеропорт наступного дня?</span><p class="mu" style="margin: 8px 0 0; line-height: 1.55">Так. Наступного дня довеземо з готелю до аеропорту безкоштовно (авто може бути інше).</p></div>
+</div>
+</section>
+
+<dc-import name="Cta" heading="Замовити трансфер з Паланки" hint-size="100%,460px"></dc-import>
+<dc-import name="Footer" hint-size="100%,520px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1750}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3300}}'>
 class Component extends DCLogic {
 renderVals() { return {}; }
 }

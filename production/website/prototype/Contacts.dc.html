@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Контакти ES TRANS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#D6D0C4}a:hover{color:#F6F4F2}
+.w{max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
+.ey{font-family:'Bebas Neue',sans-serif;letter-spacing:3px;color:#D6D0C4;font-size:20px}
+.mu{color:#A8A39A}
+.cd{background:#141417;border:1px solid #26262B;border-radius:20px;overflow:hidden}
+.in{font:inherit;font-size:16px;color:#F6F4F2;background:#0B0B0D;border:1px solid #3A3A40;border-radius:10px;padding:12px}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#A8A39A}
+</style>
+</helmet>
+<div style="font-family: Manrope, sans-serif; background: #0B0B0D; color: #F6F4F2">
+<dc-import name="Header" hint-size="100%,96px"></dc-import>
+
+<section class="w" style="padding-top: 40px; padding-bottom: 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 40px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<nav aria-label="Хлібні крихти" class="mu" style="font-size: 14px"><a href="Main.dc.html" style="text-decoration: none">Головна</a> / Контакти</nav>
+<h1 style="margin: 0; font-size: 58px; line-height: 1.04; font-weight: 800">Контакти</h1>
+<p style="margin: 0; font-size: 18px; color: #E4E0D8">Відповідаємо 24/7. Найшвидше — у WhatsApp.</p>
+<a href="https://wa.me/380733024813" class="cd" style="text-decoration: none; color: #0B0B0D; background: #25D366; border-color: #25D366; padding: 24px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 800; font-size: 22px">WhatsApp</span><span style="font-weight: 600">+380 73 302 48 13</span></a>
+<a href="https://t.me/estransfers" class="cd" style="text-decoration: none; color: #F6F4F2; padding: 22px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800">Telegram</span><span class="mu">@estransfers</span></a>
+<a href="tel:+37368969977" class="cd" style="text-decoration: none; color: #F6F4F2; padding: 22px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800">Молдова · Viber</span><span class="mu">+373 68 969 977</span></a>
+<a href="tel:+380733024813" class="cd" style="text-decoration: none; color: #F6F4F2; padding: 22px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800">Україна</span><span class="mu">+380 73 302 48 13</span></a>
+<div class="cd" style="padding: 22px; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 800">Email</span><span class="mu">[пошта компанії]</span></div>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-weight: 700"><a href="https://www.instagram.com/estransfers">Instagram</a><a href="https://www.facebook.com/people/Estransfers/61590966390600/">Facebook</a><a href="https://vt.tiktok.com/ZSQtg8gSv/">TikTok</a></div>
+</div>
+<form class="cd" style="padding: 32px; display: flex; flex-direction: column; gap: 14px" aria-label="Заявка на трансфер">
+<span class="ey">Заявка</span>
+<span style="font-size: 24px; font-weight: 800">Розрахувати поїздку</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Звідки<input class="in" placeholder="Місто, адреса"></label><label class="lb">Куди<input class="in" placeholder="Місто, адреса"></label></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Дата<input class="in" placeholder="дд.мм.рррр"></label><label class="lb">Час / рейс<input class="in" placeholder="10:30 або номер рейсу"></label></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Пасажири<input class="in" placeholder="2 дорослих"></label><label class="lb">Багаж<input class="in" placeholder="2 валізи"></label></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Діти / крісло<input class="in" placeholder="1 дитина, 4 роки"></label><label class="lb">Тварини<input class="in" placeholder="Собака, середня"></label></div>
+<label class="lb">Клас авто<select class="in"><option>Passat — від 250 €</option><option>Lexus ES — від 300 €</option><option>V-Class — від 500 €</option><option>S-Class — від 500 €</option></select></label>
+<label class="lb">Ваш месенджер і номер<input class="in" placeholder="WhatsApp +380…"></label>
+<a href="ThankYou.dc.html" style="text-decoration: none; text-align: center; font-weight: 800; font-size: 16px; background: #D6D0C4; color: #0B0B0D; border-radius: 12px; padding: 16px">Надіслати заявку</a>
+</form>
+</section>
+
+<dc-import name="Footer" hint-size="100%,520px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>CTA-блок</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<section style="font-family: Manrope, sans-serif; color: #F6F4F2; position: relative; overflow: hidden; background: #000000">
+<img src="/_blob/f9d0a38bd2c9b0fd0789c8f380c48c0a" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0.2) 100%)"></div>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 22px">
+<span style="font-family: 'Bebas Neue', sans-serif; letter-spacing: 3px; font-size: 22px; color: #D6D0C4">24/7 · UA · MD · EU</span>
+<h2 style="margin: 0; font-size: 44px; line-height: 1.1; font-weight: 800; max-width: 720px">{{heading}}</h2>
+<p style="margin: 0; font-size: 18px; color: #CFCAC1; max-width: 620px; line-height: 1.55">Напишіть маршрут, дату й кількість пасажирів — відповімо з ціною за кілька хвилин, вдень і вночі.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://wa.me/380733024813" style="background: #25D366; color: #0B0B0D; text-decoration: none; font-weight: 800; padding: 16px 24px; border-radius: 12px">Написати в WhatsApp</a>
+<a href="https://t.me/estransfers" style="border: 1px solid #D6D0C4; color: #F6F4F2; text-decoration: none; font-weight: 700; padding: 15px 24px; border-radius: 12px">Telegram</a>
+<a href="tel:+37368969977" style="border: 1px solid #4A4A50; color: #F6F4F2; text-decoration: none; font-weight: 700; padding: 15px 24px; border-radius: 12px">+373 68 969 977</a>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"heading":{"editor":"text","default":"Порахуємо вашу поїздку за кілька хвилин"},"$preview":{"width":1440,"height":460}}'>
+class Component extends DCLogic {
+renderVals() { return { heading: this.props.heading ?? 'Порахуємо вашу поїздку за кілька хвилин' }; }
+}
+</script>
+</body>
+</html>
