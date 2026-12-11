@@ -37,18 +37,55 @@ SEGS = [   # windows found by shotsearch.py: zero head/overlay overlap in 9:16 a
  (19.45, 22.30, [(V5, 12.45, 1.10, False), (RAW+'C400.mp4', 9.7, 1.75, False)]),  # свіжою — ноги, зачіска
 ]
 HOOK_BG = (RAW+'C388.mp4', 1.0, False)
+AIR = '/home/user/footage/brollB/airport_C108.mp4'; CAR = '/home/user/footage/brollB/car_C0092.mp4'
+DR3 = '/home/user/footage/newbroll/N3.mp4'; DR4 = '/home/user/footage/newbroll/N4.mp4'
+LAND = {AIR: 0.72, CAR: 0.5, DR3: 0.2, DR4: 0.85}      # 16:9 sources -> 9:16 crop, x-centre fraction
+REV_B = '/home/user/footage/reviewB/IMG_8259.mov'
+FIX_B = {'Кишиневу': 'Кишинева', 'стігла': 'встигла', 'привезти': 'привести', 'прийшли,': 'пройшли,', 'усе': 'все'}
+def words_b():
+    T_ = json.load(open('/home/user/footage/reviewB/IMG_8259_tr.json'))
+    W = [[w[0].strip(), w[1], w[2]] for s_ in T_ for w in s_['words']]
+    out = []
+    for w, a, b in W:
+        if w == 'ну,': continue                                  # filler, cut from audio too
+        w = FIX_B.get(w, w)
+        if w == 'професіонал' and out and out[-1][0] == 'водій': out[-1][0] = 'водій-професіонал'; out[-1][2] = b; continue
+        if w == 'і' and out and out[-1][0] == 'попрацювати': w = 'й'
+        out.append([w, a, b])
+    return out
+A1.VERS['B'] = dict(route='МОЛДОВА → УКРАЇНА',
+   hooks={'H1': (0.0, 4.3, ['Я більше [ніколи]', 'не поїду з Кишинева', '{автобусом}']),
+          'H2': (4.3, 7.6, ['Прилетіла в Кишинів', 'і [ніякого] {автобуса}', 'до Києва'])},
+   body=(7.6, 22.7),
+   cta=['Напишіть у Direct', 'дату рейсу й місто —', '[зустрінемо в аеропорту]'])
+SEGS_B = [
+ (7.6, 9.95, [(AIR, 3.2, 1, False)]),                                   # В аеропорту мене вже чекав водій — приліт, Кишинів
+ (9.95, 11.1, [(CAR, 0.4, 1, False)]),                                  # допоміг із валізами — відчинений мінівен
+ (11.1, 12.5, [(DR4, 11.0, 1, False)]),                                 # і ми одразу поїхали — дрон, мінівен на трасі
+ (12.5, 16.6, [(CAR, 5.0, 0.9, False), (RAW+'C383.mp4', 0.7, 1.2, False), (RAW+'C394.mp4', 19.2, 1.3, False)]),  # у салоні… попрацювати… до ладу
+ (16.6, 18.7, [(V5, 7.55, 1, False)]),                                  # Кордон… швидко — дорога у вікні (як в A)
+ (18.7, 20.7, [(PH+'IMG_2827.mov', 3.0, 1, True)]),                     # водій-професіонал… — дорога через лобове (телефон, HLG)
+ (20.7, 22.7, [(DR3, 9.5, 1, False)]),                                  # І вже ввечері я була вдома — дрон, мінівен на заході сонця
+]
+CFG = {'A': dict(rev=A1.REV, words=A1.words, segs=SEGS, hook_bg={'H1': HOOK_BG, 'H2': HOOK_BG}, cuts=[],
+                 circ_cc='colorchannelmixer=rr=0.985:gg=0.992:bb=1.085,colorlevels=rimax=0.94:gimax=0.94:bimax=0.94', circ_crop='crop=700:700:190:550'),
+       'B': dict(rev=REV_B, words=words_b, segs=SEGS_B, hook_bg={'H1': HOOK_BG, 'H2': (AIR, 0.3, False)}, cuts=[(17.74, 17.99)],
+                 circ_cc='colorchannelmixer=rr=0.995:gg=1.0:bb=1.02', circ_crop='crop=620:620:210:420')}
+def use(vk):
+    global REV, CUR
+    CUR = CFG[vk]; REV = CUR['rev']
+CUR = CFG['A']
 CTA_BG = (PH+'IMG_7990.mov', 0.3, False)
 
-_sil = None
+_silc = {}
 def silences():
-    """pauses in Valeriia's recording (audio level < -35 dB for >= 0.12 s)"""
-    global _sil
-    if _sil is None:
-        r = subprocess.run(['ffmpeg', '-v', 'info', '-i', REV, '-vn', '-af', 'highpass=f=100,silencedetect=n=-35dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    """pauses in Valeriia's recording (audio level < -35 dB for >= 0.12 s) + manual cuts (fillers)"""
+    if REV not in _silc:
+        r = subprocess.run(['ffmpeg', '-v', 'info', '-i', REV, '-map', '0:a:0', '-vn', '-af', 'highpass=f=100,silencedetect=n=-35dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
         import re
         st = [float(x) for x in re.findall(r'silence_start: ([0-9.]+)', r)]; en = [float(x) for x in re.findall(r'silence_end: ([0-9.]+)', r)]
-        _sil = list(zip(st, en))
-    return _sil
+        _silc[REV] = list(zip(st, en)) + [(a-0.04, b+0.04) for a, b in CUR['cuts']]
+    return _silc[REV]
 def speech(t0, t1, ws=None, keep=0.04):
     """REV intervals with speech inside [t0, t1]: every pause is cut, leaving `keep` s of air on each side"""
     segs = [[t0, t1]]
@@ -61,7 +98,7 @@ def speech(t0, t1, ws=None, keep=0.04):
             if a2 > s0: out.append([s0, a2])
             if b2 < s1: out.append([b2, s1])
         segs = out
-    return [s for s in segs if s[1]-s[0] > 0.05]
+    return [s for s in segs if s[1]-s[0] > 0.15]       # drop clicks/breaths
 def tmap(segs, base):
     """REV time -> output time for concatenated segments starting at `base`"""
     def f(t):
@@ -82,40 +119,59 @@ def fit2(subs, xl, xr):
         while todo:
             c = todo.pop(0); tk = c['tokens']
             if nl(tk) <= 2 or len(tk) < 2: out.append(c); continue
-            cand = [k for k in range(1, len(tk)) if nl(tk[:k]) <= 2]
+            SHORT = {'й', 'і', 'з', 'в', 'у', 'а', 'до', 'із', 'не', 'та', 'на', 'від'}
+            cand = [k for k in range(1, len(tk)) if nl(tk[:k]) <= 2 and tk[k-1][0].lower() not in SHORT] or [k for k in range(1, len(tk)) if nl(tk[:k]) <= 2]
             com = [k for k in cand if tk[k-1][0].endswith(',')]
             k = max(com) if com else max(cand)
             first = dict(tokens=tk[:k], a=c['a'], b=round(tk[k][1]-0.06, 2))
             rest = dict(tokens=[(tk[k][0][0].upper()+tk[k][0][1:] if False else tk[k][0], tk[k][1])]+tk[k+1:], a=round(tk[k][1]-0.05, 2), b=c['b'])
             out.append(first); todo.insert(0, rest)
     return out
+def circle_assets(d, path_mask, path_ring):
+    """mask + ring. FIX 11.12: the old ring carried a 47 % black drop-shadow ON TOP of the face (looked brown/dark).
+    Now the shadow exists only OUTSIDE the circle; inside the ring is fully transparent."""
+    from PIL import Image, ImageDraw, ImageFilter
+    A1.circle_assets(d, path_mask, path_ring)
+    r = Image.open(path_ring).convert('RGBA'); w = r.width; o = (w-d)//2
+    hole = Image.new('L', (w*4, w*4), 0); ImageDraw.Draw(hole).ellipse([o*4, o*4, (o+d)*4-1, (o+d)*4-1], fill=255)
+    hole = hole.resize((w, w), Image.LANCZOS)
+    import numpy as np
+    a = np.array(r); h = np.array(hole) > 0
+    a[..., 3][h] = 0
+    Image.fromarray(a).save(path_ring)
 _cc = {}
 def cc(src, a, d, hdr):
     k = (src, round(a, 2), round(d, 2))
-    if k not in _cc: _cc[k] = N.vf(N.analyse(src, a, d, HLG if hdr else ''))
+    if k not in _cc: _cc[k] = N.vf(N.analyse(src, a, d, (native_vf(hdr, src)+',') if src in LAND else (HLG if hdr else '')))
     return _cc[k]
 
-def native_vf(hdr): return (HLG if hdr else '') + 'scale=1080:1920:flags=lanczos'
+def native_vf(hdr, src=None):
+    if src in LAND: return f"crop=ih*9/16:ih:(iw-ih*9/16)*{LAND[src]}:0,scale=1080:1920:flags=lanczos"
+    return (HLG if hdr else '') + 'scale=1080:1920:flags=lanczos'
 
 _tl = {}
 def timeline(src, hdr, step=0.1):
     """head boxes along the whole clip (cached): list of (t, [boxes])"""
     if src in _tl: return _tl[src]
+    cp = '/home/user/footage/cache_heads/' + os.path.basename(src) + ('_hdr' if hdr else '') + '.json'
+    if os.path.exists(cp):
+        _tl[src] = [(t, [tuple(b) for b in bs]) for t, bs in json.load(open(cp))]; return _tl[src]
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
     out = []
     for t in np.arange(0.0, d-0.05, step):
-        im = FS.frame(src, t, 1080, 1920, native_vf(hdr))
-        if im is not None: out.append((t, FS.heads(im)))
+        im = FS.frame(src, t, 1080, 1920, native_vf(hdr, src))
+        if im is not None: out.append((float(t), [tuple(float(x) for x in b) for b in FS.heads(im)]))
+    os.makedirs(os.path.dirname(cp), exist_ok=True); json.dump(out, open(cp, 'w'))
     _tl[src] = out; return out
 
 def grow(r, m=16): return (r[0]-m, r[1]-m, r[2]+m, r[3]+m)
 
 def plan(vk, hk, fk):
     v = A1.VERS[vk]; F = FMT[fk]; R = rects(F)
-    h0, h1, _ = v['hooks'][hk]; gap = 0.15; ws = A1.words()
+    use(vk); h0, h1, _ = v['hooks'][hk]; gap = 0.15; ws = CUR['words']()
     hs = speech(h0, h1, ws); hl = sum(b-a for a, b in hs); bs = speech(*v['body'], ws); m = tmap(bs, hl+gap)
-    parts = [('hook', HOOK_BG[0], HOOK_BG[1], hl+gap, HOOK_BG[2])]
-    for t0, t1, ps in SEGS:
+    hb = CUR['hook_bg'][hk]; parts = [('hook', hb[0], hb[1], hl+gap, hb[2])]
+    for t0, t1, ps in CUR['segs']:
         d = m(t1)-m(t0); wsum = sum(p[2] for p in ps); acc = 0
         for k, (src, a, w, hdr) in enumerate(ps):
             dd = d-acc if k == len(ps)-1 else round(d*w/wsum, 3); acc += dd; parts.append(('body', src, a, dd, hdr))
@@ -124,7 +180,8 @@ def plan(vk, hk, fk):
         act = [grow(R['header']), grow(R['circle'])] + ([grow(R['hook'])] if ph == 'hook' else [grow(R['subs'])])
         tl = timeline(src, hdr); dur = tl[-1][0] if tl else a+d
         best = None
-        for da in sorted(np.arange(-3.0, 3.01, 0.25), key=abs):
+        rng = [0.0] if src == V5 else sorted(np.arange(-3.0, 3.01, 0.25), key=abs)     # v5 is an edited cut: never slide across its cuts
+        for da in rng:
             a2 = a+da
             if a2 < 0 or a2+d > dur: continue
             boxes = [b for t, bs in tl if a2-0.05 <= t <= a2+d+0.05 for b in bs]
@@ -138,7 +195,7 @@ def plan(vk, hk, fk):
 
 def build(vk, hk, fk):
     v = A1.VERS[vk]; F = FMT[fk]; W, H = F['W'], F['H']; R = rects(F)
-    h0, h1, hook_lines = v['hooks'][hk]; b0, b1 = v['body']; gap = 0.15; ws = A1.words()
+    use(vk); h0, h1, hook_lines = v['hooks'][hk]; b0, b1 = v['body']; gap = 0.15; ws = CUR['words']()
     hs = speech(h0, h1, ws); bs = speech(b0, b1, ws); hl = sum(b-a for a, b in hs); body = sum(b-a for a, b in bs)
     m = tmap(bs, hl+gap); total = hl+gap+body+CTA
     tmp = f'{OUT}_{vk}{hk}_{fk}/'; os.makedirs(tmp, exist_ok=True)
@@ -151,7 +208,7 @@ def build(vk, hk, fk):
             i = inp('-ss', f"{p['a']}", '-t', f"{p['d']+0.2}", '-i', p['src'])
             sw, sh = int(1080*p['s'])//2*2, int(1920*p['s'])//2*2; ox = (sw-1080)//2
             blur = ',gblur=sigma=24,eq=brightness=-0.25' if p['ph'] == 'cta' else ''
-            f.append(f"[{i}:v]{native_vf(p['hdr'])},{cc(p['src'], p['a'], p['d'], p['hdr'])},setsar=1,fps=25,trim=duration={p['d']:.3f},setpts=PTS-STARTPTS,"
+            f.append(f"[{i}:v]{native_vf(p['hdr'], p['src'])},{cc(p['src'], p['a'], p['d'], p['hdr'])},setsar=1,fps=25,trim=duration={p['d']:.3f},setpts=PTS-STARTPTS,"
                      f"scale={sw}:{sh},crop={W}:{H}:{ox}:{min(p['oy'], sh-H)},setsar=1{blur}[s{k}]"); lbl.append(f's{k}')
         f.append(''.join(f'[{n}]' for n in lbl) + f'concat=n={len(lbl)}:v=1:a=0[bg]')
         return inp
@@ -169,9 +226,9 @@ def build(vk, hk, fk):
     ins, f = [], []; inp = bg_graph(ins, f)
     cx, cy, dd = F['circ']; cd_ = f'{hl+gap+body:.3f}'
     i_r0 = inp('-i', REV); allseg = hs + [None] + bs; n = len(hs)+len(bs)
-    A1.circle_assets(dd, tmp+'mask.png', tmp+'ring.png')
+    circle_assets(dd, tmp+'mask.png', tmp+'ring.png')
     i_m = inp('-loop', '1', '-t', cd_, '-i', tmp+'mask.png'); i_r = inp('-loop', '1', '-t', cd_, '-i', tmp+'ring.png')
-    f.append(f"[{i_r0}:v]fps=25,split={n}" + ''.join(f'[rv{k}]' for k in range(n)) + f";[{i_r0}:a]asplit={n}" + ''.join(f'[ra{k}]' for k in range(n)))
+    f.append(f"[{i_r0}:v]scale=1080:1920,fps=25,split={n}" + ''.join(f'[rv{k}]' for k in range(n)) + f";[{i_r0}:a:0]asplit={n}" + ''.join(f'[ra{k}]' for k in range(n)))
     vl, al, k = [], [], 0
     for sg in allseg:
         if sg is None:
@@ -179,7 +236,7 @@ def build(vk, hk, fk):
         a, b = sg
         f.append(f"[rv{k}]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[cv{k}];[ra{k}]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
                  f"afade=t=in:d=0.015,afade=t=out:st={b-a-0.02:.3f}:d=0.02[ca{k}]"); vl.append(f'[cv{k}]'); al.append(f'[ca{k}]'); k += 1
-    f.append(''.join(vl) + f"concat=n={len(vl)}:v=1:a=0,{CIRC_CC},crop=700:700:190:550,scale={dd}:{dd},format=rgba[cv];"
+    f.append(''.join(vl) + f"concat=n={len(vl)}:v=1:a=0,{CUR['circ_cc']},{CUR['circ_crop']},scale={dd}:{dd},format=rgba[cv];"
              f"[{i_m}:v]format=gray,scale={dd}:{dd}[cm];[cv][cm]alphamerge,trim=duration={cd_}[circ]")
     f.append(''.join(al) + f"concat=n={len(al)}:v=0:a=1,aformat=sample_rates=48000:channel_layouts=stereo[vraw]")
     f.append(f"[bg][circ]overlay={cx}:{cy}:eof_action=pass[v1];[{i_r}:v]format=rgba[ring];[v1][ring]overlay={cx-8}:{cy-8}:eof_action=pass[v2]")
@@ -202,7 +259,7 @@ def build(vk, hk, fk):
     f.append(f"[{i_mu}:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-31:TP=-6,"
              f"volume='if(gte(t,{total-CTA:.2f}),2.2,1)':eval=frame,afade=t=in:d=0.5,afade=t=out:st={total-1.5:.2f}:d=1.5[mus];"
              f"[voice][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89[aout]")
-    name = f'ES_Dec2026_Review-Valeriia_{vk}-{hk}_{fk}_v4.mp4'
+    name = f'ES_Dec2026_Review-Valeriia_{vk}-{hk}_{fk}_{"v4" if vk == "A" else "v1"}.mp4'
     r = subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(f), '-map', '[vout]', '-map', '[aout]', '-t', f'{total:.3f}',
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                         '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT+name], capture_output=True, text=True)
