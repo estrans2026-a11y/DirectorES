@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Калькулятор вартості трансферу</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="font-family: Manrope, sans-serif; color: #FFFFFF; background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #D6D0C4">Калькулятор</span>
+<span style="font-size: 24px; font-weight: 600">Розрахувати вартість поїздки</span>
+</div>
+<div role="group" aria-label="Клас авто" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #000000; padding: 5px; border-radius: 4px">
+<sc-for list="{{ classes }}" as="c" hint-placeholder-count="3">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}"><span style="display: block; font-weight: 700; font-size: 15px">{{ c.name }}</span><span style="display: block; font-size: 12px; opacity: 0.8">{{ c.car }}</span></button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #A3A3A3">Маршрут (туди)</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ routes }}" as="r" hint-placeholder-count="6">
+<button type="button" onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+</sc-for>
+</div>
+</div>
+<label style="display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: center; font-size: 14px; color: #A3A3A3">Відстань в один бік, км
+<input type="number" value="{{ km }}" onChange="{{ setKm }}" style="font: inherit; font-size: 16px; color: #FFFFFF; background: #222222; border: 1px solid #2A2A2A; border-radius: 4px; padding: 10px 12px; text-align: right; width: 100%; box-sizing: border-box">
+</label>
+<div style="background: #000000; border-top: 3px solid #D6D0C4; border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 6px" aria-live="polite">
+<span style="font-size: 13px; color: #A3A3A3">{{ resultLabel }}</span>
+<span style="font-size: 44px; font-weight: 800; line-height: 1.05">{{ price }}</span>
+<span style="font-size: 13px; color: #A3A3A3; line-height: 1.5">{{ note }}</span>
+</div>
+<a href="https://wa.me/380733024813" style="text-align: center; background: #D6D0C4; color: #000000; text-decoration: none; font-weight: 700; font-size: 15px; padding: 15px; border-radius: 4px">Забронювати в WhatsApp</a>
+<span style="font-size: 12px; color: #8C8C8C; line-height: 1.5">Відстані орієнтовні — точну ціну підтвердимо після перевірки маршруту за картою. Діти й тварини без доплати.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":600}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cls: 'comfort', route: 0, km: 470 }; }
+  renderVals() {
+    const ROUTES = [
+      { label: 'Кишинів ↔ Київ', km: 470 },
+      { label: 'Кишинів ↔ Дніпро', km: 640 },
+      { label: 'Кишинів ↔ Вінниця', km: 330 },
+      { label: 'Кишинів ↔ Одеса', km: 180 },
+      { label: 'Паланка → аеропорт', fixed: 150 },
+      { label: 'Старокозаче → аеропорт', fixed: 150 },
+      { label: 'Могилів-Под. → аеропорт', fixed: 300 },
+      { label: 'Інший маршрут', km: null }
+    ];
+    const CL = [
+      { id: 'comfort', name: 'Комфорт', car: 'VW Passat · 3 пас.' },
+      { id: 'business', name: 'Бізнес', car: 'V-Class · 6 пас.' },
+      { id: 'premium', name: 'Преміум', car: 'S-Class · 3 пас.' }
+    ];
+    const st = this.state;
+    const r = ROUTES[st.route];
+    const km = Number(st.km) || 0, tot = km * 2;
+    // Fuel/rates defaults from the owner's internal calculator (update regularly)
+    const P = { dMD: 30.38, bMD: 27.89, dUA: 94.64, bUA: 80.25, rMD: 18.63, rUA: 45.16 };
+    const fuel = (L, tank, mdPrice, uaPrice) => Math.min(L, tank) * mdPrice / P.rMD + Math.max(0, L - tank) * uaPrice / P.rUA;
+    let lo = 0;
+    if (st.cls === 'comfort') {
+      const cost = fuel(tot * 6 / 100, 45, P.bMD, P.bUA) + (km >= 300 ? 70 : 40);
+      lo = cost + 150;
+    } else {
+      const cost = fuel(tot * 9.5 / 100, 70, P.dMD, P.dUA) + 100;
+      lo = cost * 1.5 * (st.cls === 'premium' ? 1.1 : 1);
+    }
+    const isFixed = r.fixed != null;
+    const price = isFixed ? 'від $' + r.fixed : (km > 0 ? 'від $' + Math.round(lo) : '—');
+    const on = 'font: inherit; min-height: 52px; border: 0; border-radius: 4px; background: #D6D0C4; color: #000000; cursor: pointer; padding: 6px';
+    const off = 'font: inherit; min-height: 52px; border: 0; border-radius: 4px; background: transparent; color: #FFFFFF; cursor: pointer; padding: 6px';
+    const chipOn = 'font: inherit; font-size: 13px; min-height: 38px; padding: 0 12px; border-radius: 4px; border: 1px solid #D6D0C4; background: #D6D0C4; color: #000000; cursor: pointer';
+    const chipOff = 'font: inherit; font-size: 13px; min-height: 38px; padding: 0 12px; border-radius: 4px; border: 1px solid #2A2A2A; background: #222222; color: #FFFFFF; cursor: pointer';
+    return {
+      classes: CL.map(c => ({ ...c, on: String(st.cls === c.id), style: st.cls === c.id ? on : off, pick: () => this.setState({ cls: c.id }) })),
+      routes: ROUTES.map((x, i) => ({ label: x.label, style: st.route === i ? chipOn : chipOff, pick: () => this.setState({ route: i, km: x.km != null ? x.km : st.km }) })),
+      km: st.km,
+      setKm: (e) => this.setState({ km: e && e.target ? e.target.value : st.km, route: 7 }),
+      resultLabel: isFixed ? 'Ціна за авто, кордон → аеропорт Кишинева' : 'Ціна за авто в один бік, ' + km + ' км',
+      price: price,
+      note: isFixed ? 'Зустрічаємо на молдовському боці, 24/7.' : 'Орієнтовна мінімальна ціна. Фінальну суму назвемо до поїздки.'
+    };
+  }
+}
+</script>
+</body>
+</html>
