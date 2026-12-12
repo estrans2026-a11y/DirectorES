@@ -50,9 +50,9 @@ class Component extends DCLogic {
       { label: 'Кишинів ↔ Дніпро', km: 640 },
       { label: 'Кишинів ↔ Вінниця', km: 330 },
       { label: 'Кишинів ↔ Одеса', km: 180 },
-      { label: 'Паланка → аеропорт', fixed: 150 },
-      { label: 'Старокозаче → аеропорт', fixed: 150 },
-      { label: 'Могилів-Под. → аеропорт', fixed: 300 },
+      { label: 'Паланка → аеропорт', fixed: { comfort: 100, business: 150, premium: 165 } },
+      { label: 'Старокозаче → аеропорт', fixed: { comfort: 100, business: 150, premium: 165 } },
+      { label: 'Могилів-Под. → аеропорт', fixed: { comfort: 300, business: 300, premium: 330 } },
       { label: 'Інший маршрут', km: null }
     ];
     const CL = [
@@ -75,7 +75,7 @@ class Component extends DCLogic {
       lo = cost * 1.5 * (st.cls === 'premium' ? 1.1 : 1);
     }
     const isFixed = r.fixed != null;
-    const price = isFixed ? 'від $' + r.fixed : (km > 0 ? 'від $' + Math.round(lo) : '—');
+    const price = isFixed ? 'від $' + r.fixed[st.cls] : (km > 0 ? 'від $' + Math.round(lo) : '—');
     const on = 'font: inherit; min-height: 52px; border: 0; border-radius: 4px; background: #D6D0C4; color: #000000; cursor: pointer; padding: 6px';
     const off = 'font: inherit; min-height: 52px; border: 0; border-radius: 4px; background: transparent; color: #FFFFFF; cursor: pointer; padding: 6px';
     const chipOn = 'font: inherit; font-size: 13px; min-height: 38px; padding: 0 12px; border-radius: 4px; border: 1px solid #D6D0C4; background: #D6D0C4; color: #000000; cursor: pointer';
