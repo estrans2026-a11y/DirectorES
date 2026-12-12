@@ -11,28 +11,71 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<header style="font-family: Manrope, sans-serif; color: #FFFFFF; background: rgba(0,0,0,0.96); border-bottom: 1px solid #2A2A2A">
-<div style="max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; justify-content: space-between">
-<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none"><img src="/_blob/515f54b130055bc1b865816359593f85" alt="ES TRANS" style="height: 34px; width: auto; display: block"><span style="font-family: Manrope, sans-serif; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-size: 18px; color: #D6D0C4; padding-top: 4px">UA · MD · EU</span></a>
-<nav aria-label="Головне меню" style="display: flex; flex-wrap: wrap; gap: 22px; font-size: 15px; font-weight: 600">
-<a href="UkraineMoldova.dc.html" style="color: #FFFFFF; text-decoration: none">Напрямки</a>
-<a href="Borders.dc.html" style="color: #FFFFFF; text-decoration: none">Кордони</a>
-<a href="Airport.dc.html" style="color: #FFFFFF; text-decoration: none">Аеропорт</a>
-<a href="Fleet.dc.html" style="color: #FFFFFF; text-decoration: none">Автопарк</a>
-<a href="Prices.dc.html" style="color: #FFFFFF; text-decoration: none">Ціни</a>
-<a href="Faq.dc.html" style="color: #FFFFFF; text-decoration: none">FAQ</a>
-<a href="Contacts.dc.html" style="color: #FFFFFF; text-decoration: none">Контакти</a>
+<header style="font-family: Manrope, sans-serif; color: #FFFFFF; background: #000000; border-bottom: 1px solid #2A2A2A; position: relative; z-index: 50">
+<div style="max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; justify-content: space-between">
+<a href="Main.dc.html" style="display: flex; align-items: center; text-decoration: none"><img src="/_blob/515f54b130055bc1b865816359593f85" alt="ES TRANS — головна" style="height: 34px; width: auto; display: block"></a>
+<nav aria-label="Головне меню" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 500">
+<sc-for list="{{ menusA }}" as="m" hint-placeholder-count="2">
+<div style="position: relative">
+<button type="button" onClick="{{ m.toggle }}" aria-expanded="{{ m.expanded }}" style="font: inherit; color: #FFFFFF; background: transparent; border: 0; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px">{{ m.label }}<svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" style="fill: none; stroke: #D6D0C4; stroke-width: 1.5"><path d="M1 3 L5 7 L9 3"></path></svg></button>
+<sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 46px; left: 0; min-width: 260px; background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 4px; padding: 8px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.6)">
+<sc-for list="{{ m.items }}" as="it" hint-placeholder-count="4">
+<a href="{{ it.href }}" style="color: #FFFFFF; text-decoration: none; padding: 10px 12px; border-radius: 4px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ it.t }}</span><span style="font-size: 12px; color: #A3A3A3">{{ it.d }}</span></a>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="Prices.dc.html" style="color: #FFFFFF; text-decoration: none; padding: 10px 12px">Автопарк і ціни</a>
+<sc-for list="{{ menusB }}" as="m" hint-placeholder-count="1">
+<div style="position: relative">
+<button type="button" onClick="{{ m.toggle }}" aria-expanded="{{ m.expanded }}" style="font: inherit; color: #FFFFFF; background: transparent; border: 0; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px">{{ m.label }}<svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" style="fill: none; stroke: #D6D0C4; stroke-width: 1.5"><path d="M1 3 L5 7 L9 3"></path></svg></button>
+<sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 46px; left: 0; min-width: 260px; background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 4px; padding: 8px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.6)">
+<sc-for list="{{ m.items }}" as="it" hint-placeholder-count="4">
+<a href="{{ it.href }}" style="color: #FFFFFF; text-decoration: none; padding: 10px 12px; border-radius: 4px; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ it.t }}</span><span style="font-size: 12px; color: #A3A3A3">{{ it.d }}</span></a>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<a href="Contacts.dc.html" style="color: #FFFFFF; text-decoration: none; padding: 10px 12px">Контакти</a>
 </nav>
 <div style="display: flex; align-items: center; gap: 14px">
-<div style="display: flex; gap: 2px; font-size: 13px; font-weight: 700"><span style="padding: 7px 8px; color: #A3A3A3">EN</span><span style="padding: 7px 8px; color: #A3A3A3">RO</span><span style="padding: 7px 8px; background: #2A2A2A; border-radius: 4px">UK</span><span style="padding: 7px 8px; color: #A3A3A3">RU</span></div>
-<a href="https://wa.me/380733024813" style="background: #D6D0C4; color: #000000; text-decoration: none; font-weight: 800; font-size: 15px; padding: 12px 18px; border-radius: 4px">WhatsApp</a>
+<div style="display: flex; gap: 2px; font-size: 13px; font-weight: 700"><span style="padding: 7px 8px; color: #A3A3A3">EN</span><span style="padding: 7px 8px; color: #A3A3A3">RO</span><span style="padding: 7px 8px; background: #E5E5E5; color: #000000; border-radius: 4px">UK</span><span style="padding: 7px 8px; color: #A3A3A3">RU</span></div>
+<a href="https://wa.me/380733024813" style="background: #D6D0C4; color: #000000; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 4px">WhatsApp</a>
 </div>
 </div>
 </header>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":96}}'>
 class Component extends DCLogic {
-renderVals() { return {}; }
+  constructor(props) { super(props); this.state = { open: null }; }
+  renderVals() {
+    const MENUS = [
+      { id: 'tr', label: 'Трансфери', items: [
+        { t: 'Україна ↔ Молдова', d: 'Київ, Дніпро, Вінниця та інші міста', href: 'UkraineMoldova.dc.html' },
+        { t: 'З кордону в аеропорт', d: 'Паланка, Старокозаче, Могилів-Подільський', href: 'Borders.dc.html' },
+        { t: 'Аеропорт Кишинева', d: 'Зустріч і трансфер по місту', href: 'Airport.dc.html' }
+      ] },
+      { id: 'sv', label: 'Послуги', items: [
+        { t: 'Сімейний трансфер', d: 'Діти й тварини без доплати', href: 'Family.dc.html' },
+        { t: 'Бізнес-трансфер', d: 'V-Class, S-Class', href: 'Business.dc.html' },
+        { t: 'Туристам у Молдові', d: 'Трансфер і поради від місцевих', href: 'MoldovaTrips.dc.html' },
+        { t: 'Весілля в Молдові', d: 'Пакети від $300', href: 'Wedding.dc.html' }
+      ] },
+      { id: 'ab', label: 'Про нас', items: [
+        { t: 'Про компанію', d: 'Сімейна компанія UA · MD · EU', href: 'About.dc.html' },
+        { t: 'Відгуки', d: 'Google та пасажири', href: 'About.dc.html' },
+        { t: 'Питання й відповіді', d: 'Кордони, ціни, оплата', href: 'Faq.dc.html' },
+        { t: 'Гіди для мандрівників', d: 'Поради перед поїздкою', href: 'Guides.dc.html' }
+      ] }
+    ];
+    const open = this.state.open;
+    const all = MENUS.map(m => ({ ...m, open: open === m.id, expanded: String(open === m.id), toggle: () => this.setState({ open: open === m.id ? null : m.id }) }));
+    return { menusA: all.slice(0, 2), menusB: all.slice(2) };
+  }
 }
 </script>
 </body>
