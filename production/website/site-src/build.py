@@ -22,8 +22,8 @@ def price(km, cls):
     return round(v * 1.1 if cls == 'premium' else v)
 
 ROUTES = {
-  'kyiv': dict(city='Київ', gen='Києва', loc='Києві', km=470, border='Паланка', bslug='palanca', img='vclass_road.jpg', file='route-chisinau-kyiv.html', en='Kyiv'),
-  'dnipro': dict(city='Дніпро', gen='Дніпра', loc='Дніпрі', km=640, border='Паланка', bslug='palanca', img='both_front_wide.jpg', file='route-chisinau-dnipro.html', en='Dnipro'),
+  'kyiv': dict(city='Київ', gen='Києва', loc='Києві', km=640, border='Паланка', bslug='palanca', img='vclass_road.jpg', file='route-chisinau-kyiv.html', en='Kyiv'),
+  'dnipro': dict(city='Дніпро', gen='Дніпра', loc='Дніпрі', km=660, border='Паланка', bslug='palanca', img='both_front_wide.jpg', file='route-chisinau-dnipro.html', en='Dnipro'),
   'vinnytsia': dict(city='Вінниця', gen='Вінниці', loc='Вінниці', km=330, border='Могилів-Подільський', bslug='mohyliv', img='sclass_wide.jpg', file='route-chisinau-vinnytsia.html', en='Vinnytsia'),
 }
 for r in ROUTES.values():
@@ -95,7 +95,7 @@ ORG = {"@type": ["LocalBusiness", "Organization"], "@id": SITE + "/#org", "name"
 
 def calculator(route='kyiv', title='Розрахувати вартість'):
     opts = ''.join(f'<option value="{k}" data-km="{r["km"]}">Кишинів ↔ {r["city"]} · ≈{r["km"]} км</option>' for k, r in ROUTES.items())
-    opts += '<option value="odesa" data-km="180">Кишинів ↔ Одеса · ≈180 км</option><option value="kharkiv" data-km="864">Кишинів ↔ Харків · ≈864 км</option>'
+    opts += '<option value="odesa" data-km="180">Кишинів ↔ Одеса · ≈180 км</option><option value="kharkiv" data-km="870">Кишинів ↔ Харків · ≈870 км</option>'
     opts += ''.join(f'<option value="b-{k}" data-fixed="{k}">{b["name"]} → аеропорт Кишинева</option>' for k, b in BORDERS.items())
     opts += '<option value="custom">Інший маршрут — вказати км</option>'
     seg = ''.join(f'<label><input type="radio" name="cls" value="{v}"{" checked" if v == "comfort" else ""}><span>{t}<small>{s}</small></span></label>' for v, t, s in [('comfort', 'Комфорт', 'VW Passat · 3'), ('business', 'Бізнес', 'V-Class · 6'), ('premium', 'Преміум', 'S-Class · 3')])
@@ -128,6 +128,70 @@ def border_rows():
 HOTEL = '<div class="note"><b>Рейс завтра? Ночуйте спокійно</b><p class="muted" style="margin-top:6px">Якщо після кордону ви вирішили заночувати в готелі, наступного дня ми безкоштовно довеземо вас до аеропорту. Авто може бути інше, але до аеропорту ви доїдете з нами. Готель оплачуєте окремо.</p></div>'
 OTHER = '<a class="card" href="contacts.html" style="padding:24px;flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;border-color:var(--acc)" id="other"><span><b style="font-size:18px">Вашого міста немає в списку?</b><br><span class="muted">Одеса, Харків, Чернівці чи невелике містечко — ми їздимо всією Україною. Окремі сторінки є лише для найпопулярніших напрямків, а ціну на ваш маршрут назвемо за кілька хвилин.</span></span><span class="link">Порахувати мій маршрут</span></a>'
 
+
+# ---------------- icons (inline line icons, stroke = accent) ----------------
+IC = {
+ 'chat': '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ 'tag': '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ 'check': '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ 'car': '<path d="M3 16v-4l2-5h14l2 5v4z"/><path d="M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+ 'plane': '<path d="M10 3.5c0-.8.7-1.5 1.5-1.5h1c.8 0 1.5.7 1.5 1.5V9l7 4v2l-7-2v4l2 2v2l-3.5-1-3.5 1v-2l2-2v-4l-7 2v-2l7-4z"/>',
+ 'hand': '<path d="M3 13h4l3 2h4a2 2 0 0 1 0 4H9"/><path d="M14 17h5l2-3"/><path d="M3 20h4"/><rect x="9" y="3" width="8" height="8" rx="1"/>',
+ 'star': '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ 'baby': '<circle cx="12" cy="6" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M9 14h6"/>',
+ 'paw': '<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M12 11c-3 0-6 4-6 6.5 0 1.5 1.5 2.5 3 2 1-.3 2-.5 3-.5s2 .2 3 .5c1.5.5 3-.5 3-2C18 15 15 11 12 11z"/>',
+ 'users': '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5v1"/>',
+ 'lock': '<rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ 'card': '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18M7 15h4"/>',
+ 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ 'pin': '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ 'calendar': '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ 'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9S9.5 5.7 12 3z"/>',
+ 'ring': '<circle cx="12" cy="15" r="6"/><path d="m9 5 3-2 3 2-3 4z"/>',
+ 'heart': '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+ 'route': '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+ 'flag': '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+ 'bag': '<rect x="5" y="7" width="14" height="13" rx="1"/><path d="M9 7V4h6v3M9 11v5M15 11v5"/>',
+ 'phone': '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+ 'send': '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 5-5"/>',
+ 'mail': '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/>',
+ 'wine': '<path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8 21h8"/>',
+ 'briefcase': '<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M3 13h18"/>',
+ 'home': '<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+ 'shield': '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+}
+ICMAP = {
+ 'Напишіть нам': 'chat', 'Отримайте ціну': 'tag', 'Підтвердіть поїздку': 'check', 'Їдьте спокійно': 'car',
+ 'Стежимо за рейсом': 'plane', 'Зустріч у залі прильоту': 'hand', 'Ціна відома наперед': 'tag', 'VIP Lounge': 'star',
+ 'Дитяче крісло': 'baby', 'Тварини': 'paw', 'Простір для всіх': 'users', 'Тільки ваша родина': 'lock',
+ 'Конфіденційність': 'lock', 'Оплата переказом': 'card', 'Делегації': 'users', 'Цілодобово': 'clock',
+ 'Трансфер': 'car', 'Поради як від друзів': 'pin', 'Бронювання': 'wine', 'Мови': 'globe',
+ 'Пакет «Весілля»': 'ring', 'Комбо S-Class + V-Class': 'car', 'Додаткова година': 'clock', 'Лише Молдова': 'pin',
+ 'Оплата': 'card', 'Скасування': 'calendar', 'Уже в ціні': 'check',
+ 'Приватність': 'lock', 'Чесна ціна': 'tag', 'Турбота': 'heart', "На зв'язку": 'chat',
+ 'Відстань': 'route', 'Кордон': 'flag', 'Кордони': 'flag', 'Комфорт · Бізнес · Преміум': 'tag', 'Працюємо': 'clock', 'Країни': 'globe',
+ 'Де зустрічаємо': 'pin', 'Коли': 'clock', 'Пасажири': 'users', 'Багаж': 'bag', 'Київ — Кишинів': 'tag',
+ 'Ціна за все авто, а не за місце': 'tag', 'Діти й тварини без доплати': 'paw', 'Відповідаємо 24/7': 'clock',
+ 'Telegram': 'send', 'Молдова · Viber': 'phone', 'Україна': 'phone', 'Email': 'mail',
+ 'Україна ↔ Молдова': 'route', 'З кордону в аеропорт': 'flag', 'Аеропорт Кишинева': 'plane', "Сім'ям": 'baby', 'Бізнесу': 'briefcase',
+ 'Туристам у Молдові': 'wine', 'Весілля в Молдові': 'ring', 'Про компанію': 'home', 'Відгуки': 'star', 'Питання й відповіді': 'chat', 'Гіди': 'pin',
+}
+def ic(name, cls='ic'): return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{IC[name]}</svg>'
+def iconize(h):
+    import re
+    def card(m):
+        t = m.group(1); n = ICMAP.get(html.unescape(t))
+        return f'<div class="body">{ic(n) if n else ""}<h3>{t}</h3>'
+    h = re.sub(r'<div class="body"><h3>(.*?)</h3>', lambda m: card(m) if '<img' not in h[max(0, m.start()-200):m.start()].split('<div class="card')[-1] else m.group(0), h)
+    h = re.sub(r'<li><b>(.*?)</b>', lambda m: f'<li>{ic(ICMAP[html.unescape(m.group(1))])}<b>{m.group(1)}</b>' if html.unescape(m.group(1)) in ICMAP else m.group(0), h)
+    h = re.sub(r'<div><span>(.*?)</span>', lambda m: f'<div><span>{ic(ICMAP[html.unescape(m.group(1))], "ic sm")}{m.group(1)}</span>' if html.unescape(m.group(1)) in ICMAP else m.group(0), h)
+    h = re.sub(r'<div class="chips">(.*?)</div>', lambda m: '<div class="chips">' + re.sub(r'<span>(.*?)</span>', lambda n: f'<span>{ic(ICMAP[html.unescape(n.group(1))], "ic sm")}{n.group(1)}</span>' if html.unescape(n.group(1)) in ICMAP else n.group(0), m.group(1)) + '</div>', h)
+    h = re.sub(r'(<a class="card" href="[^"]*" style="flex-direction:row[^"]*"><b>|<div class="card" style="flex-direction:row[^"]*"><b>)(.*?)</b>', lambda m: f'{m.group(1)}{ic(ICMAP[html.unescape(m.group(2))], "ic sm")}{m.group(2)}</b>' if html.unescape(m.group(2)) in ICMAP else m.group(0), h)
+    h = re.sub(r'<a href="([^"]*)">([^<]*)<small>', lambda m: f'<a href="{m.group(1)}">{ic(ICMAP[html.unescape(m.group(2))], "ic sm")}<span>{m.group(2)}<small>' if html.unescape(m.group(2)) in ICMAP else m.group(0), h)
+    h = h.replace('</small></a>', '</small></span></a>') if 'class="ic sm"' in h else h
+    h = re.sub(r'<b>Уже в ціні</b>', f'<b>{ic("check", "ic sm")}Уже в ціні</b>', h)
+    return h
+
 PAGES = {}
 def page(fname, title, desc, body, crumb=None, ld=None, cur=None):
     graph = [ORG]
@@ -144,7 +208,7 @@ def page(fname, title, desc, body, crumb=None, ld=None, cur=None):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">{jsonld}</script>'''
-    content = f'{header(cur or fname)}\n{crumbs(crumb)}\n<main id="main">\n{body}\n</main>\n{footer()}\n<script src="assets/site.js"></script>'
+    content = iconize(f'{header(cur or fname)}\n{crumbs(crumb)}\n<main id="main">\n{body}\n</main>\n{footer()}\n<script src="assets/site.js"></script>')
     if fname == 'index.html':
         doc = headpart + '\n' + content
     else:
@@ -199,7 +263,7 @@ Q = {
  'book_exp': ('Можете забронювати ресторан чи дегустацію?', 'Так, забронюємо столик, дегустацію чи екскурсію на ваш смак.'),
  'lang': ('Якими мовами говорять водії?', 'Англійською, румунською та українською.'),
  'wed_incl': ('Що входить у весільний пакет?', 'Авто з водієм на весь день: від дому до церкви, на фотосесію, до ресторану й увечері додому. До 8 годин.'),
- 'wed_extra': ('Що, якщо свято затягнеться?', 'Кожна додаткова година понад 8 — +$50.'),
+ 'wed_extra': ('Що, якщо свято затягнеться?', 'Кожна додаткова година понад 8 — +$60.'),
  'wed_combo': ('А якщо потрібно авто й для гостей?', 'Візьміть комбо: Mercedes S-Class для молодят і Mercedes V-Class для родини — від $600.'),
  'wed_where': ('Ви працюєте на весіллях за межами Молдови?', 'Весільні пакети — лише в Молдові.'),
  'wed_early': ('Коли бронювати?', 'Щойно знаєте дату. У сезон вільні дати швидко закінчуються.'),
@@ -377,7 +441,7 @@ svc('tourists.html', 'Вперше в Молдові: трансфер і пор
     F('guide', 'where', 'book_exp', 'lang', 'delay'), 'Туристам у Молдові', 'Для гостей Молдови', 'Скільки днів у Молдові? Складемо маршрут разом')
 svc('wedding.html', 'Авто з водієм на весілля в Молдові від $300 | ES TRANS', 'Весілля без поспіху: авто з водієм на весь день', 'Послуги · весілля · Молдова',
     'Дім молодят, церква, фотосесія, ресторан і дорога додому ввечері — авто з водієм поруч цілий день, до 8 годин. Пакет «Весілля» — від $300. Комбо Mercedes S-Class для молодят і Mercedes V-Class для родини — від $600.', 'both_front_wide.jpg',
-    [('Пакет «Весілля»', 'Від $300: увесь день, до 8 годин.'), ('Комбо S-Class + V-Class', 'Від $600: молодята й родина разом.'), ('Додаткова година', '+$50 за кожну годину понад 8.'), ('Лише Молдова', 'Весільні пакети діють у Молдові.')],
+    [('Пакет «Весілля»', 'Від $300: увесь день, до 8 годин.'), ('Комбо S-Class + V-Class', 'Від $600: молодята й родина разом.'), ('Додаткова година', '+$60 за кожну годину понад 8.'), ('Лише Молдова', 'Весільні пакети діють у Молдові.')],
     [('s_rear.jpg', 'Задній ряд S-Class'), ('both43.jpg', 'S-Class і V-Class'), ('s_front.jpg', 'Салон S-Class')],
     F('wed_incl', 'wed_extra', 'wed_combo', 'wed_where', 'wed_early'), 'Весілля', 'Питання молодят', 'Назвіть дату — перевіримо, чи вільні авто')
 
@@ -428,7 +492,7 @@ page('about.html', 'Про ES TRANS — сімейна компанія тран
 
 <section class="band"><div class="wrap stack" style="gap:24px"><div class="head"><h2>Як ми працюємо</h2></div>{STEPS}</div></section>
 
-<section class="band alt"><div class="wrap split"><div class="stack"><p class="kicker">Команда</p><h2>Люди за кермом і на зв'язку</h2><p class="muted">Компанію веде Софія Ешану. Наші водії знають дороги України й Молдови та кордони між ними, говорять англійською, румунською й українською. А ми на зв'язку цілодобово — від першого повідомлення до моменту, коли ви вийдете з авто.</p></div>
+<section class="band alt"><div class="wrap split"><div class="stack"><p class="kicker">Команда</p><h2>Люди за кермом і на зв'язку</h2><p class="muted">Наші водії знають дороги України й Молдови та кордони між ними, говорять англійською, румунською й українською. А ми на зв'язку цілодобово — від першого повідомлення до моменту, коли ви вийдете з авто.</p></div>
 <div class="stack"><p class="kicker">Партнерам</p><h2>Готелям і турагенціям</h2><p class="muted">Організовуємо трансфери для гостей готелів і клієнтів турагенцій: аеропорт, кордон, поїздки Молдовою. Напишіть нам — обговоримо умови співпраці.</p><a class="link" href="contacts.html">Зв'язатися</a></div></div></section>
 
 <section class="band" id="reviews"><div class="wrap"><div class="head"><h2>Відгуки пасажирів</h2></div><div class="grid">
@@ -458,9 +522,9 @@ gk = F('price_kyiv', 'docs', 'foot')
 page('guide-kyiv-chisinau.html', 'Як доїхати з Києва до Кишинева — гід ES TRANS', 'Як доїхати з Києва до Кишинева: автобус, своє авто чи приватний трансфер. Кордон Паланка, документи й ціни.',
  f'''<section class="band"><div class="wrap split" style="align-items:start"><article class="prose">
 <p class="kicker">Гід · маршрут</p><h1>Як доїхати з Києва до Кишинева</h1><p class="muted" style="font-size:14px">Оновлено: 14.12.2026 · ES TRANS</p>
-<div class="answer">Найпростіше — приватний трансфер від дверей до дверей: близько 470 км, зазвичай через кордон Паланка. У ES TRANS — від ${kyiv['comfort']} (Комфорт), від ${kyiv['business']} (Бізнес), від ${kyiv['premium']} (Преміум) за все авто.</div>
+<div class="answer">Найпростіше — приватний трансфер від дверей до дверей: близько {ROUTES['kyiv']['km']} км, зазвичай через кордон Паланка. У ES TRANS — від ${kyiv['comfort']} (Комфорт), від ${kyiv['business']} (Бізнес), від ${kyiv['premium']} (Преміум) за все авто.</div>
 <img src="img/vclass_road.jpg" alt="Mercedes V-Class ES TRANS на трасі" style="border-radius:var(--r);aspect-ratio:16/9;object-fit:cover;width:100%">
-<h2>Три способи доїхати</h2><ul><li><b>Автобус.</b> Дешевше, якщо їдете самі. Але це автовокзал, розклад, чужі люди поруч і обмежений багаж.</li><li><b>Приватний трансфер.</b> Від дверей до дверей, коли зручно вам. Діти й тварини без доплати. Ціна за все авто, тож для 2–3 людей різниця з автобусом менша, ніж здається.</li><li><b>Своє авто.</b> Свобода, але й 470 км за кермом, черга на кордоні та документи на авто й страховка для Молдови.</li></ul>
+<h2>Три способи доїхати</h2><ul><li><b>Автобус.</b> Дешевше, якщо їдете самі. Але це автовокзал, розклад, чужі люди поруч і обмежений багаж.</li><li><b>Приватний трансфер.</b> Від дверей до дверей, коли зручно вам. Діти й тварини без доплати. Ціна за все авто, тож для 2–3 людей різниця з автобусом менша, ніж здається.</li><li><b>Своє авто.</b> Свобода, але й {ROUTES['kyiv']['km']} км за кермом, черга на кордоні та документи на авто й страховка для Молдови.</li></ul>
 <h2>Який кордон обрати</h2><p>З Києва зазвичай їдемо через Паланку. Альтернатива — Старокозаче; з Вінниці ближче Могилів-Подільський. Пункт обираємо разом з вами, дивлячись на чергу. <a href="borders.html">Більше про кордони</a>.</p>
 <h2>Документи</h2><p>Правила змінюються, тож перед поїздкою перевірте вимоги на сайтах <a href="https://dpsu.gov.ua/">Державної прикордонної служби України</a> та <a href="https://www.border.gov.md/">Poliția de Frontieră a Republicii Moldova</a>.</p>
 <h2>Питання</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in gk)}

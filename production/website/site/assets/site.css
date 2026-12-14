@@ -158,3 +158,11 @@ details p{padding:0 0 18px;color:var(--muted);max-width:75ch}
 .steps li::before{content:counter(s);display:block;color:var(--acc);font-weight:800;font-size:28px;margin-bottom:8px}
 .steps b{display:block;font-size:18px;margin-bottom:6px}
 .story{background:var(--s2);border-left:3px solid var(--acc);border-radius:var(--r);padding:28px}
+.ic{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:14px;flex:none}
+.ic.sm{width:18px;height:18px;display:inline-block;vertical-align:-3px;margin:0 8px 0 0}
+.steps li::before{display:none}
+.steps li .ic{width:34px;height:34px}
+.menu a{display:flex;gap:4px;align-items:flex-start}
+.menu a .ic.sm{margin-top:3px}
+.menu a span{display:block}
+.facts span .ic.sm{width:16px;height:16px}
