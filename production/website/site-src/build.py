@@ -168,8 +168,8 @@ IC = {
 }
 ICMAP = {
  'Напишіть нам': 'chat', 'Отримайте ціну': 'tag', 'Підтвердіть поїздку': 'check', 'Їдьте спокійно': 'car',
- 'Стежимо за рейсом': 'plane', 'Зустріч у залі прильоту': 'hand', 'Ціна відома наперед': 'tag', 'VIP Lounge': 'star',
- 'Дитяче крісло': 'baby', 'Тварини': 'paw', 'Простір для всіх': 'users', 'Тільки ваша родина': 'lock',
+ 'Стежимо за рейсом': 'plane', 'Зустріч з табличкою': 'hand', 'Ціна відома наперед': 'tag', 'VIP Lounge': 'star',
+ 'Дитяче крісло': 'baby', 'Тварини': 'paw', 'Простір для всіх': 'users', 'Тільки ваша родина': 'lock', 'Затишно в дорозі': 'heart',
  'Конфіденційність': 'lock', 'Оплата переказом': 'card', 'Делегації': 'users', 'Цілодобово': 'clock',
  'Трансфер': 'car', 'Поради як від друзів': 'pin', 'Бронювання': 'wine', 'Мови': 'globe',
  'Пакет «Весілля»': 'ring', 'Комбо S-Class + V-Class': 'car', 'Додаткова година': 'clock', 'Лише Молдова': 'pin',
@@ -227,6 +227,19 @@ def service(name, minp, extra=None):
     if extra: d.update(extra)
     return d
 
+
+FEAT_GROUPS = [
+ ('heart', 'У салоні кожного авто', ['USB-зарядка для телефонів', 'Питна вода', 'Подушки й плед, щоб відпочити', 'Дитяче крісло — на запит, безкоштовно']),
+ ('hand', 'Водій поруч', ['Допоможе з валізами, коли потрібно', 'В аеропорту зустріне з табличкою з вашим ім\'ям', 'Зупиниться, коли попросите', 'Знає дорогу й кордон']),
+ ('plane', 'Аеропорт і кордон', ['Стежимо за рейсом, при затримці чекаємо без доплати', 'Зустрічаємо на молдовському боці кордону', 'Ночуєте перед рейсом — з готелю в аеропорт безкоштовно']),
+ ('tag', 'Чесно й приватно', ['Ціна за все авто, а не за місце', 'Підтверджена ціна не змінюється', 'Діти й тварини — без доплати', 'Лише ваша компанія в салоні']),
+]
+FEAT_PHOTOS = [('rug_water.jpg', 'Плед і вода в салоні'), ('sleep_pillow.jpg', 'Подушки — можна поспати'), ('girl_seat.jpg', 'Дитяче крісло на запит'), ('kids_window.jpg', 'Діти чекають на свою машину')]
+def features(title='Що входить у кожну поїздку', lead='Ці речі не треба замовляти окремо чи доплачувати за них — вони є в кожному нашому авто, від Passat до S-Class.', photos=True, alt=False):
+    groups = ''.join(f'<div class="fgroup">{ic(i)}<h3>{t}</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in items)}</ul></div>' for i, t, items in FEAT_GROUPS)
+    ph = '<div class="photos">' + ''.join(f'<figure><img src="img/{f}" alt="{E(a)}" loading="lazy"><figcaption>{E(a)}</figcaption></figure>' for f, a in FEAT_PHOTOS) + '</div>' if photos else ''
+    return f'<section class="band{" alt" if alt else ""}" id="features"><div class="wrap stack" style="gap:24px"><div class="head"><div class="stack" style="gap:6px"><p class="kicker">Наш сервіс</p><h2>{title}</h2></div></div><p class="lead" style="max-width:760px">{lead}</p><div class="feat">{groups}</div>{ph}</div></section>'
+
 kyiv = ROUTES['kyiv']['p']
 PAY = 'готівка, банківський переказ або криптовалюта'
 
@@ -253,7 +266,8 @@ Q = {
  'hotel': ('Рейс наступного дня. Що робити?', 'Заночуйте в готелі, а вранці ми безкоштовно довеземо вас до аеропорту. Авто може бути інше, але до аеропорту ви доїдете з нами. Готель оплачуєте окремо.'),
  'from_airport_border': ('Ви возите з аеропорту до кордону?', 'Ні, такої послуги ми не надаємо. Але можемо відвезти вас з Кишинева прямо до вашого міста в Україні.'),
  'delay': ('Що, якщо рейс затримається?', 'Ми стежимо за вашим рейсом і чекаємо без доплати.'),
- 'meet_airport': ('Де мене зустріне водій?', 'У залі прильоту. Водій допоможе з багажем і проведе до авто.'),
+ 'meet_airport': ('Де мене зустріне водій?', 'У залі прильоту, з табличкою з вашим ім\'ям. Водій допоможе з валізами й проведе до авто.'),
+ 'luggage': ('Водій допоможе з валізами?', 'Так. Водій завантажить і вивантажить багаж, коли потрібно, — і біля дому, і в аеропорту.'),
  'lounge': ('Можна замовити VIP Lounge?', 'Так, доступ до лаунжу в аеропорту можна додати за окрему плату — вартість залежить від аеропорту.'),
  'night': ('Ви працюєте вночі?', 'Так, цілодобово, без вихідних.'),
  'seat2': ('А якщо потрібно два дитячі крісла?', 'Одне крісло безкоштовне. Якщо потрібно більше — скажіть заздалегідь, і ми все підготуємо.'),
@@ -276,7 +290,7 @@ Q = {
  'why_from': ('Чому ціни «від»?', 'Точна сума залежить від адрес посадки й висадки. Ми називаємо її одразу після запиту — до поїздки, без сюрпризів.'),
  'fuel': ('Ціни можуть змінюватися?', 'Так, ми переглядаємо їх разом з цінами на пальне. Ціна, яку ми підтвердили вам при бронюванні, не зміниться.'),
  'which_class': ('Яке авто обрати?', 'До 3 пасажирів — Комфорт (VW Passat) або Преміум (Mercedes S-Class). 4–6 пасажирів чи багато багажу — Бізнес (Mercedes V-Class).'),
- 'amenities': ('Що є в салоні?', 'Вода, зарядка USB, пледи й подушки. У Mercedes V-Class — ще й столик.'),
+ 'amenities': ('Що є в салоні?', 'У кожному авто — USB-зарядка, вода, подушки й плед. Дитяче крісло — на запит, безкоштовно. У Mercedes V-Class ще є столик.'),
  'exact_car': ('Можна обрати конкретне авто?', 'Ви обираєте клас. Конкретне авто підтвердимо під час бронювання.'),
 }
 def F(*keys): return [Q[k] for k in keys]
@@ -287,7 +301,7 @@ STEPS = '''<ol class="steps">
 <li><b>Напишіть нам</b><span class="muted">Звідки, куди, дата й кількість пасажирів. У WhatsApp, Telegram чи телефоном.</span></li>
 <li><b>Отримайте ціну</b><span class="muted">За кілька хвилин назвемо точну суму за все авто. Без прихованих доплат.</span></li>
 <li><b>Підтвердіть поїздку</b><span class="muted">Надішлемо час виїзду, ім'я водія й номер авто.</span></li>
-<li><b>Їдьте спокійно</b><span class="muted">Водій забере вас біля дому й довезе до дверей. Ми на зв'язку всю дорогу.</span></li>
+<li><b>Їдьте спокійно</b><span class="muted">Водій забере вас біля дому, допоможе з валізами й довезе до дверей. Ми на зв'язку всю дорогу.</span></li>
 </ol>'''
 CMP = '''<div class="scroll"><table class="cmp"><thead><tr><th></th><th>Автобус</th><th>Попутка</th><th>ES TRANS</th></tr></thead><tbody>
 <tr><td>Звідки</td><td>З автовокзалу</td><td>Де домовитеся</td><td>Від вашого порогу</td></tr>
@@ -318,13 +332,14 @@ page('index.html', 'ES TRANS — приватні трансфери Украї�
 <img src="img/night_24_7.jpg" alt="Mercedes S-Class ES TRANS уночі" loading="lazy" style="border-radius:var(--r);aspect-ratio:4/5;object-fit:cover;width:100%">
 </div></section>
 
-<section class="band"><div class="wrap stack" style="gap:24px">
+{features()}
+<section class="band alt"><div class="wrap stack" style="gap:24px">
 <div class="head"><div class="stack" style="gap:6px"><p class="kicker">Чому приватний трансфер</p><h2>Автобус, попутка чи своє авто з водієм</h2></div></div>
 <p class="lead" style="max-width:760px">Ціна за все авто: коли їдете вдвох чи втрьох, різниця з автобусом менша, ніж здається. А різниця в дорозі — величезна.</p>
 {CMP}
 </div></section>
 
-<section class="band alt"><div class="wrap stack" style="gap:24px">
+<section class="band"><div class="wrap stack" style="gap:24px">
 <div class="head"><div class="stack" style="gap:6px"><p class="kicker">Як це працює</p><h2>Від повідомлення до порогу — чотири кроки</h2></div></div>
 {STEPS}
 </div></section>
@@ -332,7 +347,7 @@ page('index.html', 'ES TRANS — приватні трансфери Украї�
 <section class="band"><div class="wrap">
 <div class="head"><div class="stack" style="gap:6px"><p class="kicker">Послуги</p><h2>Не лише трансфери</h2></div></div>
 <div class="grid g4">
-<a class="card" href="family.html"><img src="img/v_salon.jpg" alt="" loading="lazy"><div class="body"><h3>Сім'ям</h3><p class="muted">Безкоштовне крісло, тварини без доплати й зупинки, коли попросять діти.</p></div></a>
+<a class="card" href="family.html"><img src="img/kids_window.jpg" alt="" loading="lazy"><div class="body"><h3>Сім'ям</h3><p class="muted">Безкоштовне крісло, тварини без доплати й зупинки, коли попросять діти.</p></div></a>
 <a class="card" href="business.html"><img src="img/s_front.jpg" alt="" loading="lazy"><div class="body"><h3>Бізнесу</h3><p class="muted">Тиша, пунктуальність і оплата переказом. V-Class для команд, S-Class для VIP.</p></div></a>
 <a class="card" href="tourists.html"><img src="img/both43.jpg" alt="" loading="lazy"><div class="body"><h3>Гостям Молдови</h3><p class="muted">Трансфер, поради як від друзів-місцевих і бронювання вражень.</p></div></a>
 <a class="card" href="wedding.html"><img src="img/s_ext.jpg" alt="" loading="lazy"><div class="body"><h3>Весілля</h3><p class="muted">Авто з водієм на весь день — від $300. S-Class і V-Class разом — від $600.</p></div></a>
@@ -390,7 +405,7 @@ for k, r in ROUTES.items():
 <div class="line" aria-label="Маршрут"><div><b>{r['city']}</b><span>Водій біля вашого під'їзду</span></div><div><b>У дорозі</b><span>Зупинки, коли вам потрібно</span></div><div class="hl"><b>{r['border']}</b><span>Кордон Україна — Молдова</span></div><div><b>Кишинів</b><span>Адреса, готель або аеропорт</span></div></div>
 {OTHER}
 </div></section>
-<section class="band alt"><div class="wrap split"><div class="stack"><h2>Що входить у ціну</h2><ul class="prose" style="font-size:16px"><li>Авто лише для вас — без попутників</li><li>Допомога з багажем і зупинки на ваше прохання</li><li>Дитяче крісло безкоштовно, тварини без доплати</li><li>Вода, USB-зарядка, пледи й подушки в салоні</li><li>Зв'язок з нами всю дорогу, вдень і вночі</li></ul><h2 style="margin-top:12px">Перед виїздом</h2><p class="muted">Правила перетину кордону змінюються. Перевірте актуальні вимоги: <a href="https://dpsu.gov.ua/">Державна прикордонна служба України</a> · <a href="https://www.border.gov.md/">Poliția de Frontieră a Republicii Moldova</a>.</p></div>{calculator(k, f'{r["city"]} — Кишинів: ціна')}</div></section>
+<section class="band alt"><div class="wrap split"><div class="stack"><h2>Що входить у ціну</h2><ul class="prose" style="font-size:16px"><li>Авто лише для вас — без попутників</li><li>USB-зарядка, вода, подушки й плед у салоні</li><li>Дитяче крісло — на запит, безкоштовно; тварини без доплати</li><li>Водій допоможе з валізами й зупиниться, коли попросите</li><li>Зв'язок з нами всю дорогу, вдень і вночі</li></ul><h2 style="margin-top:12px">Перед виїздом</h2><p class="muted">Правила перетину кордону змінюються. Перевірте актуальні вимоги: <a href="https://dpsu.gov.ua/">Державна прикордонна служба України</a> · <a href="https://www.border.gov.md/">Poliția de Frontieră a Republicii Moldova</a>.</p></div>{calculator(k, f'{r["city"]} — Кишинів: ціна')}</div></section>
 {faq(items, f'Про поїздку {r["city"]} — Кишинів')}{cta(f'{r["city"]} — Кишинів: оберіть дату, ми підготуємо решту')}''', crumb=[('Трансфери', 'ukraine-moldova.html'), ('Україна ↔ Молдова', 'ukraine-moldova.html'), (f'{r["city"]} — Кишинів', None)], ld=[faqld(items), service(f'Private transfer Chișinău — {r["en"]}', r['p']['comfort'])], cur='ukraine-moldova.html')
 
 # ---------------- borders ----------------
@@ -411,12 +426,12 @@ for k, b in BORDERS.items():
 {faq(items, f'Зустріч на кордоні {b["name"]}')}''', crumb=[('Трансфери', 'ukraine-moldova.html'), ('З кордону в аеропорт', 'borders.html'), (b['name'], None)], ld=[faqld(items), service(f'Border {b["en"]} — Chișinău airport transfer', b['p']['comfort'])], cur='borders.html')
 
 # ---------------- airport ----------------
-aitems = F('delay', 'meet_airport', 'kids_pets', 'lounge', 'night')
+aitems = F('meet_airport', 'delay', 'luggage', 'kids_pets', 'lounge')
 page('airport.html', 'Трансфер аеропорт Кишинева від $45, цілодобово | ES TRANS', 'Зустрінемо в аеропорту Кишинева, стежимо за рейсом і чекаємо без доплати. Трансфер за будь-якою адресою від $45 за все авто.',
- f'''<section class="hero simple"><img src="img/vclass_gate_wide.jpg" alt="" width="1920" height="1080"><div class="wrap"><div class="stack" style="gap:20px"><p class="kicker">Аеропорт Кишинева · цілодобово</p><h1>Трансфер з аеропорту Кишинева і до нього</h1><div class="answer">Приземлились — а водій уже в залі прильоту. Ми стежимо за рейсом, чекаємо без доплати, якщо він затримався, і веземо за будь-якою адресою. Від $45 за все авто.</div><div class="row"><a class="btn primary" href="{WA}?text={E('Вітаю! Потрібен трансфер з аеропорту Кишинева.')}">Замовити трансфер</a></div></div></div></section>
+ f'''<section class="hero simple"><img src="img/vclass_gate_wide.jpg" alt="" width="1920" height="1080"><div class="wrap"><div class="stack" style="gap:20px"><p class="kicker">Аеропорт Кишинева · цілодобово</p><h1>Трансфер з аеропорту Кишинева і до нього</h1><div class="answer">Приземлились — а водій уже чекає в залі прильоту з табличкою з вашим ім'ям. Ми стежимо за рейсом, чекаємо без доплати, якщо він затримався, і веземо за будь-якою адресою. Від $45 за все авто.</div><div class="row"><a class="btn primary" href="{WA}?text={E('Вітаю! Потрібен трансфер з аеропорту Кишинева.')}">Замовити трансфер</a></div></div></div></section>
 <section class="band"><div class="wrap grid g4">
 <div class="card"><div class="body"><h3>Стежимо за рейсом</h3><p class="muted">Затримка? Водій дочекається без доплати.</p></div></div>
-<div class="card"><div class="body"><h3>Зустріч у залі прильоту</h3><p class="muted">Водій допоможе з валізами й проведе до авто.</p></div></div>
+<div class="card"><div class="body"><h3>Зустріч з табличкою</h3><p class="muted">Водій чекає з вашим ім'ям, допоможе з валізами й проведе до авто.</p></div></div>
 <div class="card"><div class="body"><h3>Ціна відома наперед</h3><p class="muted">Від $45 до $100 — залежно від класу авто.</p></div></div>
 <div class="card"><div class="body"><h3>VIP Lounge</h3><p class="muted">За бажанням додамо доступ до лаунжу в аеропорту.</p></div></div>
 </div></section>
@@ -433,8 +448,8 @@ def svc(fname, title, h1, kicker, ans, img, cards, gal, items, crumbname, ftitle
 {faq(items, ftitle)}{cta(ctatext)}''', crumb=[('Послуги', None), (crumbname, None)], ld=[faqld(items)], cur=fname)
 svc('family.html', 'Трансфер для сім\'ї: діти й тварини без доплати | ES TRANS', 'Дорога з дітьми — без нервів', 'Послуги · для сімей',
     'Ми знаємо, як це: діти, валізи, кіт у переносці й кордон попереду. Тому дитяче крісло — безкоштовно, тварини — без доплати, а зупинок буде стільки, скільки потрібно. У Mercedes V-Class — до 6 пасажирів і місце для всього багажу.', 'vclass_gate_wide.jpg',
-    [('Дитяче крісло', 'Одне — безкоштовно. Просто скажіть про нього при бронюванні.'), ('Тварини', 'Без доплати. Попередьте, хто їде, — підготуємо салон.'), ('Простір для всіх', 'V-Class: до 6 пасажирів, столик, USB, пледи й подушки.'), ('Тільки ваша родина', 'Ніяких попутників — можна спати, гратися й говорити.')],
-    [('v_lat.jpg', 'V-Class з відчиненими дверима'), ('v_salon.jpg', 'Салон V-Class'), ('v_ext.jpg', 'Mercedes V-Class ES TRANS')],
+    [('Дитяче крісло', 'На запит і безкоштовно. Просто скажіть про нього при бронюванні.'), ('Тварини', 'Без доплати. Попередьте, хто їде, — підготуємо салон.'), ('Затишно в дорозі', 'USB-зарядка, вода, подушки й плед — у кожному авто.'), ('Тільки ваша родина', 'Ніяких попутників — можна спати, гратися й говорити.')],
+    [('girl_seat.jpg', 'Дитяче крісло в салоні'), ('kids_window.jpg', 'Діти чекають на свою машину'), ('boy_car.jpg', 'Машина вже біля дому')],
     F('seat2', 'pet_big', 'stroller', 'stops', 'strangers'), 'Сім\'ям', 'Питання від батьків', 'Розкажіть, хто їде, — підготуємо авто під вашу родину')
 svc('business.html', 'Бізнес-трансфер Україна — Молдова: V-Class, S-Class | ES TRANS', 'Бізнес-трансфер, на який можна покластися', 'Послуги · для бізнесу',
     f'Водій приїжджає вчасно, у салоні тихо, а розмови лишаються в авто. Mercedes S-Class для керівників і гостей, Mercedes V-Class для команд до 6 людей. Київ — Кишинів: Бізнес від ${kyiv["business"]}, Преміум від ${kyiv["premium"]}.', 'sclass_wide.jpg',
@@ -468,7 +483,7 @@ page('prices.html', 'Ціни на трансфери Україна — Мол�
 <div class="card"><img src="img/v_ext.jpg" alt="Mercedes V-Class" loading="lazy"><div class="body"><h3>Бізнес · Mercedes V-Class 2020</h3><p class="muted">До 6 пасажирів, великий багаж, крісла-капітани, столик.</p></div></div>
 <div class="card"><img src="img/s_ext.jpg" alt="Mercedes S-Class" loading="lazy"><div class="body"><h3>Преміум · Mercedes S-Class 2020</h3><p class="muted">До 3 пасажирів. Шкіряний салон, екрани для пасажирів, тиша.</p></div></div>
 </div></div></section>
-<section class="band"><div class="wrap grid"><div class="note"><b>Уже в ціні</b><p class="muted" style="margin-top:6px">Одне дитяче крісло, перевезення тварин, вода в салоні. Безкоштовний трансфер з готелю в аеропорт наступного дня після поїздки з кордону.</p></div><div class="card"><div class="body"><h3>Оплата</h3><p class="muted">Готівка, банківський переказ або криптовалюта. З Молдови — без передоплати, з України — 20%.</p></div></div><div class="card"><div class="body"><h3>Скасування</h3><p class="muted">За 48 годин і раніше — повертаємо передоплату повністю. <a href="terms.html">Усі умови</a></p></div></div></div></section>
+<section class="band"><div class="wrap grid"><div class="note"><b>Уже в ціні</b><p class="muted" style="margin-top:6px">USB-зарядка, вода, подушки й плед у салоні. Дитяче крісло на запит, тварини без доплати. Допомога з валізами. Безкоштовний трансфер з готелю в аеропорт наступного дня після поїздки з кордону.</p></div><div class="card"><div class="body"><h3>Оплата</h3><p class="muted">Готівка, банківський переказ або криптовалюта. З Молдови — без передоплати, з України — 20%.</p></div></div><div class="card"><div class="body"><h3>Скасування</h3><p class="muted">За 48 годин і раніше — повертаємо передоплату повністю. <a href="terms.html">Усі умови</a></p></div></div></div></section>
 {faq(pitems, 'Про ціни й оплату')}{cta('Дізнайтеся точну ціну своєї поїздки')}''', crumb=[('Автопарк і ціни', None)], ld=[faqld(pitems), {"@type": "OfferCatalog", "name": "ES TRANS prices", "itemListElement": [service(f'Chișinău — {r["en"]}', r['p']['comfort']) for r in ROUTES.values()]}], cur='prices.html')
 
 fitems = F('which_class', 'amenities', 'exact_car', 'kids_pets')
@@ -479,7 +494,7 @@ page('fleet.html', 'Автопарк ES TRANS: VW Passat, Mercedes V-Class, S-Cl
 <div class="card split" style="gap:0"><div class="body" style="padding:36px"><p class="kicker">Преміум</p><h2>Mercedes S-Class 2020</h2><p class="muted">Для ділових поїздок, весіль і тих, хто хоче відпочити в дорозі. Шкіряний салон, екрани для пасажирів, тиша.</p><div class="facts"><div><span>Пасажири</span><b>до 3</b></div><div><span>Багаж</span><b>середній</b></div><div><span>Київ — Кишинів</span><b class="price">від ${kyiv['premium']}</b></div></div></div><img src="img/s_ext.jpg" alt="Mercedes S-Class 2020 ES TRANS" style="aspect-ratio:4/3;height:100%"></div>
 <div class="card split" style="gap:0"><div class="ph-empty" style="aspect-ratio:4/3">VW Passat</div><div class="body" style="padding:36px"><p class="kicker">Комфорт</p><h2>VW Passat 2022</h2><p class="muted">Найвигідніший спосіб поїхати приватно: власне авто з водієм за ціною, ближчою до звичайного трансферу.</p><div class="facts"><div><span>Пасажири</span><b>до 3</b></div><div><span>Київ — Кишинів</span><b class="price">від ${kyiv['comfort']}</b></div></div></div></div>
 <div class="gal"><img src="img/s_rear.jpg" alt="S-Class, задній ряд" loading="lazy"><img src="img/s_front.jpg" alt="S-Class, екрани" loading="lazy"><img src="img/v_salon.jpg" alt="V-Class, крісла" loading="lazy"><img src="img/v_lat.jpg" alt="V-Class, розсувні двері" loading="lazy"></div>
-</div></section>{faq(fitems, 'Як обрати авто')}{cta('Не знаєте, яке авто обрати? Підкажемо')}''', crumb=[('Автопарк і ціни', 'prices.html'), ('Автопарк', None)], ld=[faqld(fitems)], cur='prices.html')
+</div></section>{features('Однаковий сервіс у кожному класі', alt=True)}{faq(fitems, 'Як обрати авто')}{cta('Не знаєте, яке авто обрати? Підкажемо')}''', crumb=[('Автопарк і ціни', 'prices.html'), ('Автопарк', None)], ld=[faqld(fitems)], cur='prices.html')
 
 # ---------------- about ----------------
 page('about.html', 'Про ES TRANS — сімейна компанія трансферів Україна · Молдова', 'ES TRANS — сімейна компанія з Кишинева. Возимо між Україною, Молдовою та Європою цілодобово. Наша історія, принципи, команда й відгуки.',
@@ -589,7 +604,7 @@ for f, doc in PAGES.items():
     open(os.path.join(OUT, f), 'w').write(doc)
 shutil.copy(os.path.join(SRC, 'site.css'), os.path.join(OUT, 'assets', 'site.css'))
 shutil.copy(os.path.join(SRC, 'site.js'), os.path.join(OUT, 'assets', 'site.js'))
-IMAP = {'hero_road.jpg': 'hero_road.jpg', 'both_front_wide.jpg': 'both_front_wide.jpg', 'vclass_road.jpg': 'vclass_road.jpg', 'night_24_7.jpg': 'night_24_7.jpg', 'sclass_wide.jpg': 'sclass_wide.jpg', 'vclass_gate_wide.jpg': 'vclass_gate_wide.jpg', '02_s-class_exterior.jpg': 's_ext.jpg', '03_s-class_salon_spate.jpg': 's_rear.jpg', '04_s-class_salon_fata.jpg': 's_front.jpg', '05_v-class_exterior.jpg': 'v_ext.jpg', '06_v-class_salon.jpg': 'v_salon.jpg', '07_v-class_salon_lateral.jpg': 'v_lat.jpg', '08_s-class_si_v-class.jpg': 'both43.jpg'}
+IMAP = {'kids_window.jpg': 'kids_window.jpg', 'girl_seat.jpg': 'girl_seat.jpg', 'rug_water.jpg': 'rug_water.jpg', 'sleep_pillow.jpg': 'sleep_pillow.jpg', 'boy_car.jpg': 'boy_car.jpg', 'hero_road.jpg': 'hero_road.jpg', 'both_front_wide.jpg': 'both_front_wide.jpg', 'vclass_road.jpg': 'vclass_road.jpg', 'night_24_7.jpg': 'night_24_7.jpg', 'sclass_wide.jpg': 'sclass_wide.jpg', 'vclass_gate_wide.jpg': 'vclass_gate_wide.jpg', '02_s-class_exterior.jpg': 's_ext.jpg', '03_s-class_salon_spate.jpg': 's_rear.jpg', '04_s-class_salon_fata.jpg': 's_front.jpg', '05_v-class_exterior.jpg': 'v_ext.jpg', '06_v-class_salon.jpg': 'v_salon.jpg', '07_v-class_salon_lateral.jpg': 'v_lat.jpg', '08_s-class_si_v-class.jpg': 'both43.jpg'}
 for src, dst in IMAP.items():
     im = Image.open(os.path.join(IMG_SRC, src)).convert('RGB'); im.thumbnail((1600, 1600)); im.save(os.path.join(OUT, 'img', dst), quality=78, optimize=True, progressive=True)
 lg = Image.open(os.path.join(IMG_SRC, 'logo-lockup-light-nodesc.png')); lg.thumbnail((460, 460)); lg.save(os.path.join(OUT, 'img', 'logo.png'), optimize=True)
