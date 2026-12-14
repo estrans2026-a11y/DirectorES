@@ -110,7 +110,15 @@ def wrap(text, f, maxw):
         if measure(tail+' '+lines[-1], f) <= maxw: lines[-2], lines[-1] = head, tail+' '+lines[-1]
     return [l.replace('\u00a0', ' ') for l in lines]
 
+APPLE_EMOJI = '/home/user/footage/emoji_apple/'      # owner 14.12: emojis ONLY Apple (emojipedia.org/apple)
 def emoji_img(e, size):
+    import glob
+    code = '-'.join(f'{ord(c):x}' for c in e if ord(c) != 0xfe0f)
+    hit = glob.glob(f'{APPLE_EMOJI}*_{code}.png')
+    if hit:
+        im = Image.open(hit[0]).convert('RGBA'); im = im.crop(im.getbbox()); r = size/im.height
+        return im.resize((int(im.width*r), size), Image.LANCZOS)
+    raise RuntimeError(f'Apple emoji {e} ({code}) not downloaded — get it from emojipedia.org/apple first')
     im = Image.new('RGBA', (140, 140), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((0, 0), e, font=EMO, embedded_color=True)
     im = im.crop(im.getbbox()); r = size/im.height
