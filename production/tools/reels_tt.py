@@ -32,6 +32,10 @@ REELS = {
  'R4_pryletila': dict(music=(MU+'cand/mk623.mp3', 1.0),        # «Deep Urban»
    shots=[(V.AIR, 0.4, 2.8), (V.CAR, 0.4, 2.2), (V.CAR, 5.0, 2.0), (PH+'IMG_7990.mov', 0.3, 3.4)],
    texts=[('Прилетіла в Кишинів…', 0.0, 2.8, 'hook'), ('а водій уже чекає 🖤', 2.8, None, 'body')]),
+ 'R5_ochikuvannia': dict(music=(MU+'mixkit_371_Cat-Walk.mp3', 26.24),   # «Cat Walk» (house) — owner idea 14.12 (TikTok ref ZSGARjjXL)
+   shots=[(RAW+'C383.mp4', 0.7, 1.5), (RAW+'C385.mp4', 0.5, 1.2), (RAW+'C394.mp4', 0.5, 1.3),
+          (RAW+'C388.mp4', 1.5, 2.4), (RAW+'C390.mp4', 2.0, 2.0), (PH+'IMG_7990.mov', 0.3, 3.0)],
+   texts=[('Що я думаю, буду робити\nв дорозі до Кишинева:', 0.0, 3.3, 'hook'), ('Реальність:', 3.4, None, 'hook')]),
 }
 CTA_DUR = 2.2
 
