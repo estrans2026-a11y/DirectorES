@@ -15,7 +15,7 @@ import facesafe as FS
 OUT = '/home/user/footage/reels_tt/'
 RAW = V.RAW; PH = V.PH; MU = '/home/user/footage/music/'
 W, H = 1080, 1920
-Y_CAND = [330, 470, 640, 820]           # text block top candidates (all inside the safe zone)
+Y_CAND = [330, 470, 640, 820, 1000, 1100]           # text block top candidates (all inside the safe zone)
 
 REELS = {
  'R1_makeup': dict(music=(MU+'cand/mk282.mp3', 1.2),          # Mixkit «Sweet September» (hip hop, chill)
@@ -49,12 +49,13 @@ def text_png(text, path, y):
     img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(5))); Image.alpha_composite(img, txt).save(path)
     n = len(text.split('\n')); return (T.X0-20, y-20, W-T.X0+20, y+n*lh+20)
 
-def lockup_png(path):
+def lockup_png(path, y=1110):
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    g = np.zeros((520, W, 4), np.uint8); g[..., 3] = (np.linspace(0, 1, 520)**1.3*150)[:, None].astype(np.uint8)
-    img.alpha_composite(Image.fromarray(g), (0, 1245-520+120))
-    lg = R.LOCK.resize((300, int(R.LOCK.height*300/R.LOCK.width)), Image.LANCZOS); img.alpha_composite(lg, ((W-lg.width)//2, 1110))
-    img.save(path); return ((W-lg.width)//2-20, 1090, (W+lg.width)//2+20, 1130+lg.height)
+    lg = R.LOCK.resize((300, int(R.LOCK.height*300/R.LOCK.width)), Image.LANCZOS)
+    sh = Image.new('RGBA', img.size, (0, 0, 0, 0)); a = np.array(lg)[..., 3]
+    shadow = Image.fromarray(np.dstack([np.zeros_like(a)]*3+[(a*0.8).astype(np.uint8)])); sh.alpha_composite(shadow, ((W-lg.width)//2, y+3))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(6))); img.alpha_composite(lg, ((W-lg.width)//2, y))
+    img.save(path); return ((W-lg.width)//2-20, y-20, (W+lg.width)//2+20, y+20+lg.height)
 
 def build(name):
     cfg = REELS[name]; tmp = f'{OUT}_{name}/'; os.makedirs(tmp, exist_ok=True)
@@ -82,8 +83,12 @@ def build(name):
             if not bad: best = (y, r, 0); break
             if best is None or len(bad) < best[2]: best = (y, r, len(bad))
         y, r, nb = best; text_png(txt, f'{tmp}t{i}.png', y); ovs.append((f'{tmp}t{i}.png', t0, t1)); report.append((txt.split('\n')[0], y, nb))
-    lr = lockup_png(tmp+'lock.png'); ovs.append((tmp+'lock.png', tot-1.6, tot))
-    lock_bad = FS.verify(tmp+'bg.mp4', [(tot-1.6, tot, lr)], tot, W, H, step=0.1)
+    lock_bad = None
+    for y in [1110, 980, 330, 470, 1180]:                       # logo never on a head either
+        lr = lockup_png(tmp+'lock.png', y); bad = FS.verify(tmp+'bg.mp4', [(tot-1.6, tot, lr)], tot, W, H, step=0.1)
+        if lock_bad is None or len(bad) < len(lock_bad[1]): lock_bad = (y, bad)
+        if not bad: break
+    lockup_png(tmp+'lock.png', lock_bad[0]); lock_bad = lock_bad[1]; ovs.append((tmp+'lock.png', tot-1.6, tot))
     ins2 = ['-i', tmp+'bg.mp4']; g = []; last = '0:v'
     for j, (p, a, b) in enumerate(ovs):
         ins2 += ['-loop', '1', '-t', f'{b-a+0.05:.2f}', '-i', p]; n = j+1

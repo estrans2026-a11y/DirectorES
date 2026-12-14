@@ -142,11 +142,21 @@ def circle_assets(d, path_mask, path_ring):
 def reel_end_png(v, F, path):
     """soft end card for organic Reels: logo + route line, no button, no price"""
     from PIL import Image, ImageDraw
-    W, H = F['W'], F['H']; img = Image.new('RGBA', (W, H), (8, 8, 10, 150)); d = ImageDraw.Draw(img)
+    W, H = F['W'], F['H']; img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)   # no tint/gradient (owner 14.12)
     lg = A1.R.LOCK.resize((440, int(A1.R.LOCK.height*440/A1.R.LOCK.width)), Image.LANCZOS); y = int(H*0.36)
     img.alpha_composite(lg, ((W-lg.width)//2, y)); y += lg.height+50
-    fs = T.font('Manrope-SemiBold.ttf', 44); line = 'Україна ↔ Кишинів' if v['route'].startswith('УКРАЇНА') else 'Кишинів ↔ Україна'
+    fs = T.font('Manrope-SemiBold.ttf', 44); line = 'Україна — Кишинів' if v['route'].startswith('УКРАЇНА') else 'Кишинів — Україна'
     w = T.tracked_width(line, fs); T.draw_tracked(d, ((W-w)/2, y), line, fs, T.WHITE); img.save(path)
+def hook_png_plain(lines, F, path):
+    """hook WITHOUT any dark gradient band (owner 14.12) — soft text shadow only"""
+    from PIL import Image, ImageDraw, ImageFilter
+    W, H = F['W'], F['H']; img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sz = F['hook_sz']
+    while max(T.tracked_width(A1.R.plain(l).upper(), T.font('Manrope-ExtraBold.ttf', sz)) for l in lines) > W-2*T.X0: sz -= 4
+    f = T.font('Manrope-ExtraBold.ttf', sz); y = F['hook_y']
+    txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    for l in lines:
+        w = T.tracked_width(A1.R.plain(l).upper(), f); A1.R.rich_line(ImageDraw.Draw(txt), ImageDraw.Draw(sh), (W-w)/2, y, l.upper(), f); y += int(sz*1.12)
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(8))); Image.alpha_composite(img, txt).save(path)
 _cc = {}
 def cc(src, a, d, hdr):
     k = (src, round(a, 2), round(d, 2))
@@ -255,7 +265,7 @@ def build(vk, hk, fk):
     else: A2.header_png(vk, F, tmp+'header.png')
     i_hd = inp('-loop', '1', '-t', f'{total-CTA+0.3:.2f}', '-i', tmp+'header.png')
     f.append(f"[{i_hd}:v]format=rgba,fade=out:st={total-CTA:.2f}:d=0.3:alpha=1[hd];[v2][hd]overlay=0:0:eof_action=pass[v3]")
-    A2.hook_png(hook_lines, F, tmp+'hook.png'); i_k = inp('-loop', '1', '-t', f'{hl}', '-i', tmp+'hook.png')
+    (hook_png_plain if os.environ.get('REEL') else A2.hook_png)(hook_lines, F, tmp+'hook.png'); i_k = inp('-loop', '1', '-t', f'{hl}', '-i', tmp+'hook.png')
     f.append(f"[{i_k}:v]format=rgba,fade=in:st=0:d=0.15:alpha=1,fade=out:st={hl-0.25:.2f}:d=0.25:alpha=1[hk];[v3][hk]overlay=0:0:eof_action=pass[v4]")
     (reel_end_png if REEL else A1.cta_png)(v, F, tmp+'cta.png'); i_c = inp('-loop', '1', '-t', f'{CTA}', '-i', tmp+'cta.png')
     f.append(f"[{i_c}:v]format=rgba,fade=in:st=0:d=0.35:alpha=1,setpts=PTS+{total-CTA:.2f}/TB[ct];[v4][ct]overlay=0:0:eof_action=pass:enable='gte(t,{total-CTA:.2f})'[v5]")
