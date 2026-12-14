@@ -156,7 +156,8 @@ def hook_png_plain(lines, F, path):
     txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
     for l in lines:
         w = T.tracked_width(A1.R.plain(l).upper(), f); A1.R.rich_line(ImageDraw.Draw(txt), ImageDraw.Draw(sh), (W-w)/2, y, l.upper(), f); y += int(sz*1.12)
-    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(8))); Image.alpha_composite(img, txt).save(path)
+    s1 = sh.filter(ImageFilter.GaussianBlur(14)); s2 = sh.filter(ImageFilter.GaussianBlur(4))     # stronger soft shadow instead of a band
+    img = Image.alpha_composite(Image.alpha_composite(Image.alpha_composite(img, s1), s1), s2); Image.alpha_composite(img, txt).save(path)
 _cc = {}
 def cc(src, a, d, hdr):
     k = (src, round(a, 2), round(d, 2))

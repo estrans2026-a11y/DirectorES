@@ -19,7 +19,7 @@ Y_CAND = [330, 470, 640, 820, 1000, 1100]           # text block top candidates 
 
 REELS = {
  'R1_makeup': dict(music=(MU+'cand/mk282.mp3', 1.2),          # Mixkit «Sweet September» (hip hop, chill)
-   shots=[(RAW+'C394.mp4', 18.6, 2.6), (RAW+'C395.mp4', 9.0, 2.2), (RAW+'C397.mp4', 6.0, 2.2), (RAW+'C398.mp4', 1.0, 2.8)],
+   shots=[(RAW+'C394.mp4', 18.6, 2.6), (RAW+'C395.mp4', 9.0, 2.2), (RAW+'C397.mp4', 6.0, 2.2), (RAW+'C398.mp4', 13.6, 2.8)],
    texts=[('Трансфер їде так плавно,\nщо можна нафарбуватися 💄', 0.0, None)]),
  'R2_ne_avtobusom': dict(music=(MU+'cand/mk135.mp3', 5.2),    # «Sleepy Cat» (chillout)
    shots=[(RAW+'C391.mp4', 0.6, 3.0), (RAW+'C388.mp4', 1.5, 3.0), (PH+'IMG_7990.mov', 0.3, 3.4)],
@@ -84,7 +84,7 @@ def build(name):
             if best is None or len(bad) < best[2]: best = (y, r, len(bad))
         y, r, nb = best; text_png(txt, f'{tmp}t{i}.png', y); ovs.append((f'{tmp}t{i}.png', t0, t1)); report.append((txt.split('\n')[0], y, nb))
     lock_bad = None
-    for y in [1110, 980, 330, 470, 1180]:                       # logo never on a head either
+    for y in [1170, 1110, 980, 330, 470]:                       # logo never on a head either
         lr = lockup_png(tmp+'lock.png', y); bad = FS.verify(tmp+'bg.mp4', [(tot-1.6, tot, lr)], tot, W, H, step=0.1)
         if lock_bad is None or len(bad) < len(lock_bad[1]): lock_bad = (y, bad)
         if not bad: break
