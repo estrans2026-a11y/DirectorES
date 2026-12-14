@@ -139,6 +139,14 @@ def circle_assets(d, path_mask, path_ring):
     a = np.array(r); h = np.array(hole) > 0
     a[..., 3][h] = 0
     Image.fromarray(a).save(path_ring)
+def reel_end_png(v, F, path):
+    """soft end card for organic Reels: logo + route line, no button, no price"""
+    from PIL import Image, ImageDraw
+    W, H = F['W'], F['H']; img = Image.new('RGBA', (W, H), (8, 8, 10, 150)); d = ImageDraw.Draw(img)
+    lg = A1.R.LOCK.resize((440, int(A1.R.LOCK.height*440/A1.R.LOCK.width)), Image.LANCZOS); y = int(H*0.36)
+    img.alpha_composite(lg, ((W-lg.width)//2, y)); y += lg.height+50
+    fs = T.font('Manrope-SemiBold.ttf', 44); line = 'Україна ↔ Кишинів' if v['route'].startswith('УКРАЇНА') else 'Кишинів ↔ Україна'
+    w = T.tracked_width(line, fs); T.draw_tracked(d, ((W-w)/2, y), line, fs, T.WHITE); img.save(path)
 _cc = {}
 def cc(src, a, d, hdr):
     k = (src, round(a, 2), round(d, 2))
@@ -240,11 +248,16 @@ def build(vk, hk, fk):
              f"[{i_m}:v]format=gray,scale={dd}:{dd}[cm];[cv][cm]alphamerge,trim=duration={cd_}[circ]")
     f.append(''.join(al) + f"concat=n={len(al)}:v=0:a=1,aformat=sample_rates=48000:channel_layouts=stereo[vraw]")
     f.append(f"[bg][circ]overlay={cx}:{cy}:eof_action=pass[v1];[{i_r}:v]format=rgba[ring];[v1][ring]overlay={cx-8}:{cy-8}:eof_action=pass[v2]")
-    A2.header_png(vk, F, tmp+'header.png'); i_hd = inp('-loop', '1', '-t', f'{total-CTA+0.3:.2f}', '-i', tmp+'header.png')
+    REEL = bool(os.environ.get('REEL'))      # organic Reels version: no price header, soft logo end card, no 'write us' button
+    if REEL:
+        from PIL import Image as _I
+        _I.new('RGBA', (W, H), (0, 0, 0, 0)).save(tmp+'header.png')
+    else: A2.header_png(vk, F, tmp+'header.png')
+    i_hd = inp('-loop', '1', '-t', f'{total-CTA+0.3:.2f}', '-i', tmp+'header.png')
     f.append(f"[{i_hd}:v]format=rgba,fade=out:st={total-CTA:.2f}:d=0.3:alpha=1[hd];[v2][hd]overlay=0:0:eof_action=pass[v3]")
     A2.hook_png(hook_lines, F, tmp+'hook.png'); i_k = inp('-loop', '1', '-t', f'{hl}', '-i', tmp+'hook.png')
     f.append(f"[{i_k}:v]format=rgba,fade=in:st=0:d=0.15:alpha=1,fade=out:st={hl-0.25:.2f}:d=0.25:alpha=1[hk];[v3][hk]overlay=0:0:eof_action=pass[v4]")
-    A1.cta_png(v, F, tmp+'cta.png'); i_c = inp('-loop', '1', '-t', f'{CTA}', '-i', tmp+'cta.png')
+    (reel_end_png if REEL else A1.cta_png)(v, F, tmp+'cta.png'); i_c = inp('-loop', '1', '-t', f'{CTA}', '-i', tmp+'cta.png')
     f.append(f"[{i_c}:v]format=rgba,fade=in:st=0:d=0.35:alpha=1,setpts=PTS+{total-CTA:.2f}/TB[ct];[v4][ct]overlay=0:0:eof_action=pass:enable='gte(t,{total-CTA:.2f})'[v5]")
     sp = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x330', '-r', '25', '-i', 'pipe:0', '-c:v', 'qtrle', tmp+'subs.mov'], stdin=subprocess.PIPE)
     S.XL, S.XR = cx+dd+30, W-T.X0
@@ -259,7 +272,7 @@ def build(vk, hk, fk):
     f.append(f"[{i_mu}:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I=-31:TP=-6,"
              f"volume='if(gte(t,{total-CTA:.2f}),2.2,1)':eval=frame,afade=t=in:d=0.5,afade=t=out:st={total-1.5:.2f}:d=1.5[mus];"
              f"[voice][mus]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89[aout]")
-    name = f'ES_Dec2026_Review-Valeriia_{vk}-{hk}_{fk}_{"v4" if vk == "A" else "v1"}.mp4'
+    name = f'ES_Dec2026_Review-Valeriia_{vk}-{hk}_{fk}_{"v4" if vk == "A" else "v1"}.mp4' if not REEL else f'ES_Reel_Vidguk-Valeriia_{vk}_{fk}.mp4'
     r = subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(f), '-map', '[vout]', '-map', '[aout]', '-t', f'{total:.3f}',
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                         '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT+name], capture_output=True, text=True)
