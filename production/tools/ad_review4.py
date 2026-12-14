@@ -146,7 +146,9 @@ def reel_end_png(v, F, path):
     lg = A1.R.LOCK.resize((440, int(A1.R.LOCK.height*440/A1.R.LOCK.width)), Image.LANCZOS); y = int(H*0.36)
     img.alpha_composite(lg, ((W-lg.width)//2, y)); y += lg.height+50
     fs = T.font('Manrope-SemiBold.ttf', 44); line = 'Україна — Кишинів' if v['route'].startswith('УКРАЇНА') else 'Кишинів — Україна'
-    w = T.tracked_width(line, fs); T.draw_tracked(d, ((W-w)/2, y), line, fs, T.WHITE); img.save(path)
+    w = T.tracked_width(line, fs); T.draw_tracked(d, ((W-w)/2, y), line, fs, T.WHITE); y += 66
+    fb = T.font('Manrope-Bold.ttf', 52); cta = 'Пишіть у Direct'          # CTA in every reel (owner 14.12)
+    w = T.tracked_width(cta, fb); T.draw_tracked(d, ((W-w)/2, y), cta, fb, T.WHITE); img.save(path)
 def hook_png_plain(lines, F, path):
     """hook WITHOUT any dark gradient band (owner 14.12) — soft text shadow only"""
     from PIL import Image, ImageDraw, ImageFilter
@@ -164,8 +166,21 @@ def cc(src, a, d, hdr):
     if k not in _cc: _cc[k] = N.vf(N.analyse(src, a, d, (native_vf(hdr, src)+',') if src in LAND else (HLG if hdr else '')))
     return _cc[k]
 
+_orient = {}
+def is_landscape(src):
+    """displayed orientation (after the rotation tag ffmpeg applies automatically)"""
+    if src not in _orient:
+        r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:stream_side_data=rotation',
+                            '-of', 'json', src], capture_output=True, text=True)
+        st = json.loads(r.stdout)['streams'][0]; w, h = st['width'], st['height']
+        rot = next((abs(int(sd.get('rotation', 0))) for sd in st.get('side_data_list', []) if 'rotation' in sd), 0)
+        if rot in (90, 270): w, h = h, w
+        _orient[src] = w > h
+    return _orient[src]
 def native_vf(hdr, src=None):
     if src in LAND: return f"crop=ih*9/16:ih:(iw-ih*9/16)*{LAND[src]}:0,scale=1080:1920:flags=lanczos"
+    if src and is_landscape(src):       # never stretch a horizontal clip (owner 14.12, R2 first shot)
+        return (HLG if hdr else '') + "crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos"
     return (HLG if hdr else '') + 'scale=1080:1920:flags=lanczos'
 
 _tl = {}

@@ -13,40 +13,44 @@ import ad_review4 as V
 import facesafe as FS
 
 OUT = '/home/user/footage/reels_tt/'
-RAW = V.RAW; PH = V.PH; MU = '/home/user/footage/music/'
+RAW = V.RAW; PH = V.PH; MU = '/home/user/footage/music/'; SC = '/home/user/footage/sclass/'
 W, H = 1080, 1920
 Y_CAND = [330, 470, 640, 820, 1000, 1100]           # text block top candidates (all inside the safe zone)
 
+CTA_TXT = 'Трансфери Україна — Кишинів\nПишіть у Direct'
+# texts: (text, t0, t1|None, style)  style: 'hook' = big opener, 'body' = the line; every reel ends with CTA (owner 14.12)
 REELS = {
- 'R1_makeup': dict(music=(MU+'cand/mk282.mp3', 1.2),          # Mixkit «Sweet September» (hip hop, chill)
-   shots=[(RAW+'C394.mp4', 18.6, 2.6), (RAW+'C395.mp4', 9.0, 2.2), (RAW+'C397.mp4', 6.0, 2.2), (RAW+'C398.mp4', 13.6, 2.8)],
-   texts=[('Трансфер їде так плавно,\nщо можна нафарбуватися 💄', 0.0, None)]),
- 'R2_ne_avtobusom': dict(music=(MU+'cand/mk135.mp3', 5.2),    # «Sleepy Cat» (chillout)
-   shots=[(RAW+'C391.mp4', 0.6, 3.0), (RAW+'C388.mp4', 1.5, 3.0), (PH+'IMG_7990.mov', 0.3, 3.4)],
-   texts=[('Коли їдеш до Кишинева\nне автобусом 😌', 0.0, None)]),
+ 'R1_makeup': dict(music=(MU+'cand/mk282.mp3', 1.2),          # Mixkit «Sweet September»
+   shots=[(RAW+'C394.mp4', 18.6, 2.4), (PH+'IMG_2828.mov', 2.0, 1.8), (RAW+'C397.mp4', 6.0, 2.0), (RAW+'C398.mp4', 13.6, 2.2), (V.DR4, 10.6, 2.8)],
+   texts=[('Наскільки плавно\nїде наш мінівен?', 0.0, 2.3, 'hook'), ('Настільки, що можна\nнафарбуватися 💄', 2.3, None, 'body')]),
+ 'R2_ne_avtobusom': dict(music=(MU+'cand/mk135.mp3', 5.2),    # «Sleepy Cat»
+   shots=[(RAW+'C390.mp4', 2.0, 3.0), (RAW+'C388.mp4', 1.5, 3.0), (PH+'IMG_7990.mov', 0.3, 3.6)],
+   texts=[('Коли їдеш до Кишинева\nне автобусом 😌', 0.0, 3.0, 'hook'), ('Плед, подушка\nі жодних пересадок', 3.0, None, 'body')]),
  'R3_na_svyata': dict(music=(MU+'mixkit_504_Cold-Day.mp3', 0.0),
-   shots=[(V.DR4, 9.0, 3.6), (V.DR4, 12.6, 2.4), (V.DR3, 9.0, 3.2)],
-   texts=[('Що я насправді хочу на свята:', 0.0, None)]),
- 'R4_pryletila': dict(music=(MU+'cand/mk623.mp3', 1.0),        # «Deep Urban» (house)
-   shots=[(V.AIR, 0.4, 2.8), (V.CAR, 0.4, 2.2), (V.CAR, 5.0, 2.0), (PH+'IMG_7990.mov', 0.3, 3.0)],
-   texts=[('Прилетіла в Кишинів…', 0.0, 2.8), ('а водій уже чекає 🖤', 2.8, None)]),
+   shots=[(SC+'C0157.mp4', 12.4, 2.6), (SC+'C0162.mp4', 20.6, 2.2), (SC+'C0154.mp4', 12.2, 2.2), (SC+'C0153.mp4', 8.4, 3.2)],
+   texts=[('Що я насправді\nхочу на свята:', 0.0, 4.6, 'hook'), ('Щоб мене забрали\nось так 🖤', 4.6, None, 'body')]),
+ 'R4_pryletila': dict(music=(MU+'cand/mk623.mp3', 1.0),        # «Deep Urban»
+   shots=[(V.AIR, 0.4, 2.8), (V.CAR, 0.4, 2.2), (V.CAR, 5.0, 2.0), (PH+'IMG_7990.mov', 0.3, 3.4)],
+   texts=[('Прилетіла в Кишинів…', 0.0, 2.8, 'hook'), ('а водій уже чекає 🖤', 2.8, None, 'body')]),
 }
+CTA_DUR = 2.2
 
 EMO = None
-def text_png(text, path, y):
+def text_png(text, path, y, style='body'):
     global EMO
-    img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); f = T.font('Manrope-Bold.ttf', 58); lh = 72
+    big = style == 'hook'
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); f = T.font('Manrope-ExtraBold.ttf' if big else 'Manrope-Bold.ttf', 74 if big else 58); lh = 90 if big else 72
     txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
     dt, ds = ImageDraw.Draw(txt), ImageDraw.Draw(sh)
     for k, l in enumerate(text.split('\n')):
         emo = None
         for e in ['💄', '😌', '🖤']:
             if l.endswith(' '+e): emo, l = e, l[:-2]
-        lw = T.tracked_width(l, f) + (70 if emo else 0); x = (W-lw)/2; yy = y+k*lh
+        lw = T.tracked_width(l, f) + ((88 if big else 70) if emo else 0); x = (W-lw)/2; yy = y+k*lh
         T.draw_tracked(ds, (x, yy+3), l, f, (0, 0, 0, 200)); T.draw_tracked(dt, (x, yy), l, f, T.WHITE)
         if emo:
-            ei = B.emoji_img(emo, 56); txt.alpha_composite(ei, (int(x+lw-60), int(yy+6)))
-    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(5))); Image.alpha_composite(img, txt).save(path)
+            es = 70 if big else 56; ei = B.emoji_img(emo, es); txt.alpha_composite(ei, (int(x+lw-es-4), int(yy+6)))
+    s1 = sh.filter(ImageFilter.GaussianBlur(10 if big else 5)); img = Image.alpha_composite(Image.alpha_composite(img, s1), s1 if big else Image.new('RGBA', img.size)); Image.alpha_composite(img, txt).save(path)
     n = len(text.split('\n')); return (T.X0-20, y-20, W-T.X0+20, y+n*lh+20)
 
 def lockup_png(path, y=1110):
@@ -56,6 +60,16 @@ def lockup_png(path, y=1110):
     shadow = Image.fromarray(np.dstack([np.zeros_like(a)]*3+[(a*0.8).astype(np.uint8)])); sh.alpha_composite(shadow, ((W-lg.width)//2, y+3))
     img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(6))); img.alpha_composite(lg, ((W-lg.width)//2, y))
     img.save(path); return ((W-lg.width)//2-20, y-20, (W+lg.width)//2+20, y+20+lg.height)
+
+def cta_png(path, y):
+    """end CTA: ES lockup + two short lines, soft shadow only (no gradient, no button, no price)"""
+    lockup_png(path, y); img = Image.open(path); lgh = int(R.LOCK.height*300/R.LOCK.width)
+    f = T.font('Manrope-Bold.ttf', 52); lh = 66; ty = y+lgh+40
+    txt = Image.new('RGBA', img.size, (0, 0, 0, 0)); sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    for k, l in enumerate(CTA_TXT.split('\n')):
+        w = T.tracked_width(l, f); T.draw_tracked(ImageDraw.Draw(sh), ((W-w)/2, ty+k*lh+3), l, f, (0, 0, 0, 210)); T.draw_tracked(ImageDraw.Draw(txt), ((W-w)/2, ty+k*lh), l, f, T.WHITE)
+    s1 = sh.filter(ImageFilter.GaussianBlur(8)); img = Image.alpha_composite(Image.alpha_composite(img, s1), s1); Image.alpha_composite(img, txt).save(path)
+    return (T.X0-20, y-20, W-T.X0+20, ty+2*lh+20)
 
 def build(name):
     cfg = REELS[name]; tmp = f'{OUT}_{name}/'; os.makedirs(tmp, exist_ok=True)
@@ -74,21 +88,21 @@ def build(name):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(f), '-map', '[bg]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', tmp+'bg.mp4'], check=True)
     # place every text where no head is (verified every 0.1 s on the real background)
     ovs, report = [], []
-    for i, (txt, t0, t1) in enumerate(cfg['texts']):
-        t1 = tot-1.6 if t1 is None else t1
+    for i, (txt, t0, t1, st) in enumerate(cfg['texts']):
+        t1 = tot-CTA_DUR if t1 is None else t1
         best = None
         for y in Y_CAND:
-            r = text_png(txt, f'{tmp}t{i}.png', y)
+            r = text_png(txt, f'{tmp}t{i}.png', y, st)
             bad = FS.verify(tmp+'bg.mp4', [(t0, t1, r)], tot, W, H, step=0.1)
             if not bad: best = (y, r, 0); break
             if best is None or len(bad) < best[2]: best = (y, r, len(bad))
-        y, r, nb = best; text_png(txt, f'{tmp}t{i}.png', y); ovs.append((f'{tmp}t{i}.png', t0, t1)); report.append((txt.split('\n')[0], y, nb))
+        y, r, nb = best; text_png(txt, f'{tmp}t{i}.png', y, st); ovs.append((f'{tmp}t{i}.png', t0, t1)); report.append((txt.split('\n')[0], y, nb))
     lock_bad = None
-    for y in [1170, 1110, 980, 330, 470]:                       # logo never on a head either
-        lr = lockup_png(tmp+'lock.png', y); bad = FS.verify(tmp+'bg.mp4', [(tot-1.6, tot, lr)], tot, W, H, step=0.1)
+    for y in [900, 1000, 760, 330, 520]:                        # CTA + logo never on a head either
+        lr = cta_png(tmp+'lock.png', y); bad = FS.verify(tmp+'bg.mp4', [(tot-CTA_DUR, tot, lr)], tot, W, H, step=0.1)
         if lock_bad is None or len(bad) < len(lock_bad[1]): lock_bad = (y, bad)
         if not bad: break
-    lockup_png(tmp+'lock.png', lock_bad[0]); lock_bad = lock_bad[1]; ovs.append((tmp+'lock.png', tot-1.6, tot))
+    cta_png(tmp+'lock.png', lock_bad[0]); lock_bad = lock_bad[1]; ovs.append((tmp+'lock.png', tot-CTA_DUR, tot))
     ins2 = ['-i', tmp+'bg.mp4']; g = []; last = '0:v'
     for j, (p, a, b) in enumerate(ovs):
         ins2 += ['-loop', '1', '-t', f'{b-a+0.05:.2f}', '-i', p]; n = j+1
