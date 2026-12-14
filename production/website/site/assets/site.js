@@ -36,8 +36,8 @@
       if (fixed) { p = FIXED[fixed][cls]; label = 'за авто, кордон → аеропорт Кишинева'; }
       else {
         const k = opt.value === 'custom' ? Number(km.value) : Number(opt.dataset.km);
-        if (k > 0 && k < 3000) { p = priceFrom(k, cls); label = `за авто в один бік, ≈${k} км`; }
-        else label = 'вкажіть відстань в один бік, км';
+        if (k > 0 && k < 3000) { p = priceFrom(k, cls); label = `за авто, ≈${k} км`; }
+        else label = 'вкажіть відстань, км';
       }
       err.hidden = !(opt.value === 'custom' && km.value && !(Number(km.value) > 0 && Number(km.value) < 3000));
       out.textContent = p ? 'від $' + Math.round(p) : '—';
