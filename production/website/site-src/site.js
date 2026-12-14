@@ -15,10 +15,14 @@
   // Fuel and FX defaults: update 3x per month (owner). MDL/l, UAH/l, MDL per $, UAH per $.
   const P = { dMD: 30.38, bMD: 27.89, dUA: 94.64, bUA: 80.25, rMD: 18.63, rUA: 45.16 };
   const fuel = (L, tank, md, ua) => Math.min(L, tank) * md / P.rMD + Math.max(0, L - tank) * ua / P.rUA;
-  const priceFrom = (km, cls) => {
+  const SAL = [[150, 50], [250, 90], [400, 150], [550, 200], [700, 250], [850, 300], [Infinity, 350]];
+  const priceFrom = (km, cls, east) => {
     const tot = km * 2;
-    if (cls === 'comfort') return fuel(tot * 6 / 100, 45, P.bMD, P.bUA) + (km >= 300 ? 70 : 40) + 150;
-    const v = (fuel(tot * 9.5 / 100, 70, P.dMD, P.dUA) + 100) * 1.5;
+    if (cls === 'comfort') {
+      const cost = fuel(tot * 6.75 / 100, 45, P.bMD, P.bUA) + (km >= 300 ? 70 : 40);
+      return cost + SAL.find(t => km <= t[0])[1] * (east ? 1.5 : 1) + 50;
+    }
+    const v = (fuel(tot * 9.5 / 100, 70, P.dMD, P.dUA) + 100) * (east ? 2.55 : 2);
     return cls === 'premium' ? v * 1.1 : v;
   };
   const FIXED = { palanca: { comfort: 100, business: 150, premium: 165 }, starokozache: { comfort: 100, business: 150, premium: 165 }, mohyliv: { comfort: 300, business: 300, premium: 330 } };
@@ -26,7 +30,7 @@
   document.querySelectorAll('[data-calc]').forEach(f => {
     const $ = s => f.querySelector(s);
     const route = $('[name=route]'), km = $('[name=km]'), kmWrap = $('.kmwrap'), out = $('.result b'), lbl = $('.result span'), wa = $('.wa-send'), err = $('.err');
-    const preset = f.dataset.route; if (preset && route.querySelector(`option[value="${preset}"]`)) route.value = preset;
+    const preset = location.hash === '#km' ? 'custom' : f.dataset.route; if (preset && route.querySelector(`option[value="${preset}"]`)) route.value = preset;
     const calc = () => {
       const cls = f.querySelector('[name=cls]:checked').value;
       const opt = route.selectedOptions[0];
@@ -36,7 +40,7 @@
       if (fixed) { p = FIXED[fixed][cls]; label = 'за авто, кордон → аеропорт Кишинева'; }
       else {
         const k = opt.value === 'custom' ? Number(km.value) : Number(opt.dataset.km);
-        if (k > 0 && k < 3000) { p = priceFrom(k, cls); label = `за авто, ≈${k} км`; }
+        if (k > 0 && k < 3000) { p = priceFrom(k, cls, opt.dataset.east === '1'); label = `за авто, ≈${k} км`; }
         else label = 'вкажіть відстань, км';
       }
       err.hidden = !(opt.value === 'custom' && km.value && !(Number(km.value) > 0 && Number(km.value) < 3000));

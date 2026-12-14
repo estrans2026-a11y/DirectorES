@@ -15,12 +15,18 @@ E = html.escape
 # ---------------- prices (same formula as site.js) ----------------
 P = dict(dMD=30.38, bMD=27.89, dUA=94.64, bUA=80.25, rMD=18.63, rUA=45.16)
 def fuel(L, tank, md, ua): return min(L, tank) * md / P['rMD'] + max(0, L - tank) * ua / P['rUA']
-def price(km, cls):
+SAL = [(150, 50), (250, 90), (400, 150), (550, 200), (700, 250), (850, 300), (10**9, 350)]
+def price(km, cls, east=False):
+    # Owner's calculator (v. 2026-12-14): distance counted both ways (internal only).
     tot = km * 2
-    if cls == 'comfort': return round(fuel(tot * 6 / 100, 45, P['bMD'], P['bUA']) + (70 if km >= 300 else 40) + 150)
-    v = (fuel(tot * 9.5 / 100, 70, P['dMD'], P['dUA']) + 100) * 1.5
+    if cls == 'comfort':
+        cost = fuel(tot * 6.75 / 100, 45, P['bMD'], P['bUA']) + (70 if km >= 300 else 40)
+        sal = next(v for lim, v in SAL if km <= lim) * (1.5 if east else 1)
+        return round(cost + sal + 50)
+    v = (fuel(tot * 9.5 / 100, 70, P['dMD'], P['dUA']) + 100) * (2.55 if east else 2)
     return round(v * 1.1 if cls == 'premium' else v)
 
+EXTRA = [('odesa', 'Одеса', 197, 0), ('chernivtsi', 'Чернівці', 343, 0), ('zaporizhzhia', 'Запоріжжя', 707, 1), ('kharkiv', 'Харків', 864, 1), ('sumy', 'Суми', 979, 1)]
 ROUTES = {
   'kyiv': dict(city='Київ', gen='Києва', loc='Києві', km=640, border='Паланка', bslug='palanca', img='vclass_road.jpg', file='route-chisinau-kyiv.html', en='Kyiv'),
   'dnipro': dict(city='Дніпро', gen='Дніпра', loc='Дніпрі', km=660, border='Паланка', bslug='palanca', img='both_front_wide.jpg', file='route-chisinau-dnipro.html', en='Dnipro'),
@@ -95,9 +101,9 @@ ORG = {"@type": ["LocalBusiness", "Organization"], "@id": SITE + "/#org", "name"
 
 def calculator(route='kyiv', title='Розрахувати вартість'):
     opts = ''.join(f'<option value="{k}" data-km="{r["km"]}">Кишинів ↔ {r["city"]} · ≈{r["km"]} км</option>' for k, r in ROUTES.items())
-    opts += '<option value="odesa" data-km="180">Кишинів ↔ Одеса · ≈180 км</option><option value="kharkiv" data-km="870">Кишинів ↔ Харків · ≈870 км</option>'
+    opts += ''.join(f'<option value="{v}" data-km="{k}"{' data-east="1"' if e else ''}>Кишинів ↔ {c} · ≈{k} км</option>' for v, c, k, e in EXTRA)
     opts += ''.join(f'<option value="b-{k}" data-fixed="{k}">{b["name"]} → аеропорт Кишинева</option>' for k, b in BORDERS.items())
-    opts += '<option value="custom">Інший маршрут — вказати км</option>'
+    opts += '<option value="custom">Інше місто — вказати км</option>'
     seg = ''.join(f'<label><input type="radio" name="cls" value="{v}"{" checked" if v == "comfort" else ""}><span>{t}<small>{s}</small></span></label>' for v, t, s in [('comfort', 'Комфорт', 'VW Passat · 3'), ('business', 'Бізнес', 'V-Class · 6'), ('premium', 'Преміум', 'S-Class · 3')])
     return f'''<form class="calc" data-calc data-route="{route}" aria-labelledby="calc-t">
 <h2 id="calc-t" style="font-size:24px">{title}</h2>
@@ -126,7 +132,7 @@ def border_rows():
     return ''.join(f'<a class="card" href="{b["file"]}" style="flex-direction:row;justify-content:space-between;align-items:center;padding:20px 22px;gap:12px"><span><b style="font-size:18px">{b["name"]} → аеропорт</b><br><span class="muted" style="font-size:14px">{b["note"]}</span></span><span class="price">від ${b["p"]["comfort"]}</span></a>' for b in BORDERS.values())
 
 HOTEL = '<div class="note"><b>Рейс завтра? Ночуйте спокійно</b><p class="muted" style="margin-top:6px">Якщо після кордону ви вирішили заночувати в готелі, наступного дня ми безкоштовно довеземо вас до аеропорту. Авто може бути інше, але до аеропорту ви доїдете з нами. Готель оплачуєте окремо.</p></div>'
-OTHER = '<a class="card" href="contacts.html" style="padding:24px;flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;border-color:var(--acc)" id="other"><span><b style="font-size:18px">Вашого міста немає в списку?</b><br><span class="muted">Одеса, Харків, Чернівці чи невелике містечко — ми їздимо всією Україною. Окремі сторінки є лише для найпопулярніших напрямків, а ціну на ваш маршрут назвемо за кілька хвилин.</span></span><span class="link">Порахувати мій маршрут</span></a>'
+OTHER = f'<div class="note row" id="other" style="justify-content:space-between;gap:16px;padding:24px"><span style="flex:1 1 380px"><b style="font-size:18px">Їдемо в кожне місто України</b><br><span class="muted">Тут — найпопулярніші напрямки, але ми возимо в будь-яке місто й село України. Щоб дізнатися ціну, напишіть нам або порахуйте в калькуляторі за кілометрами.</span></span><span class="row"><a class="btn primary" href="{WA}?text={E("Вітаю! Хочу дізнатися ціну трансферу. Маршрут: ")}">Запитати ціну</a><a class="btn ghost" href="prices.html#km">Калькулятор за км</a></span></div>'
 
 
 # ---------------- icons (inline line icons, stroke = accent) ----------------
@@ -382,6 +388,7 @@ for k, r in ROUTES.items():
 <p class="lead" style="max-width:760px">{ROUTE_INTRO[k]}</p>
 <div class="facts"><div><span>Відстань</span><b>≈{r['km']} км</b></div><div><span>Кордон</span><b>{r['border']}</b></div><div><span>Комфорт · Бізнес · Преміум</span><b>${r['p']['comfort']} · ${r['p']['business']} · ${r['p']['premium']}</b></div><div><span>Оплата</span><b>готівка · переказ · крипто</b></div></div>
 <div class="line" aria-label="Маршрут"><div><b>{r['city']}</b><span>Водій біля вашого під'їзду</span></div><div><b>У дорозі</b><span>Зупинки, коли вам потрібно</span></div><div class="hl"><b>{r['border']}</b><span>Кордон Україна — Молдова</span></div><div><b>Кишинів</b><span>Адреса, готель або аеропорт</span></div></div>
+{OTHER}
 </div></section>
 <section class="band alt"><div class="wrap split"><div class="stack"><h2>Що входить у ціну</h2><ul class="prose" style="font-size:16px"><li>Авто лише для вас — без попутників</li><li>Допомога з багажем і зупинки на ваше прохання</li><li>Дитяче крісло безкоштовно, тварини без доплати</li><li>Вода, USB-зарядка, пледи й подушки в салоні</li><li>Зв'язок з нами всю дорогу, вдень і вночі</li></ul><h2 style="margin-top:12px">Перед виїздом</h2><p class="muted">Правила перетину кордону змінюються. Перевірте актуальні вимоги: <a href="https://dpsu.gov.ua/">Державна прикордонна служба України</a> · <a href="https://www.border.gov.md/">Poliția de Frontieră a Republicii Moldova</a>.</p></div>{calculator(k, f'{r["city"]} — Кишинів: ціна')}</div></section>
 {faq(items, f'Про поїздку {r["city"]} — Кишинів')}{cta(f'{r["city"]} — Кишинів: оберіть дату, ми підготуємо решту')}''', crumb=[('Трансфери', 'ukraine-moldova.html'), ('Україна ↔ Молдова', 'ukraine-moldova.html'), (f'{r["city"]} — Кишинів', None)], ld=[faqld(items), service(f'Private transfer Chișinău — {r["en"]}', r['p']['comfort'])], cur='ukraine-moldova.html')
@@ -452,9 +459,10 @@ brow = ''.join(f'<tr><td><a href="{b["file"]}">{b["name"]} → аеропорт<
 page('prices.html', 'Ціни на трансфери Україна — Молдова | ES TRANS', 'Калькулятор і ціни «від» за все авто: Комфорт (VW Passat), Бізнес (Mercedes V-Class), Преміум (Mercedes S-Class). У доларах.',
  f'''<section class="band"><div class="wrap split">
 <div class="stack"><p class="kicker">Автопарк і ціни</p><h1>Ціни без сюрпризів</h1><p class="lead">Ви платите за все авто, а не за місце. Тут — ціни «від»; точну суму ми назвемо одразу після запиту, і вона не зміниться після бронювання.</p>
+{OTHER}
 <div class="scroll"><table><thead><tr><th>Напрямок</th><th>Комфорт</th><th>Бізнес</th><th>Преміум</th></tr></thead><tbody>{rows}{brow}<tr><td><a href="airport.html">Аеропорт ↔ Кишинів</a></td><td class="n price" colspan="3">від $45</td></tr><tr><td><a href="wedding.html">Весілля (Молдова)</a></td><td class="n price" colspan="3">від $300 · комбо від $600</td></tr></tbody></table></div>
 </div>
-{calculator('kyiv')}</div></section>
+<div id="km">{calculator('kyiv')}</div></div></section>
 <section class="band alt"><div class="wrap"><div class="head"><h2>Три класи авто</h2><a class="link" href="fleet.html">Детально про автопарк</a></div><div class="grid">
 <div class="card"><div class="ph-empty">VW Passat</div><div class="body"><h3>Комфорт · VW Passat 2022</h3><p class="muted">До 3 пасажирів. Найвигідніший приватний трансфер.</p></div></div>
 <div class="card"><img src="img/v_ext.jpg" alt="Mercedes V-Class" loading="lazy"><div class="body"><h3>Бізнес · Mercedes V-Class 2020</h3><p class="muted">До 6 пасажирів, великий багаж, крісла-капітани, столик.</p></div></div>
