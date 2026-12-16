@@ -185,3 +185,14 @@
   - max. 8 ore, +50 €/oră.
 - ⚠️ Pe site ora suplimentară e +$60. De confirmat moneda și suma pentru 999.md.
 - Publicarea pe 999.md o face Sofia (nu avem acces la 999.md). Încărcarea pe Drive — doar după aprobare.
+
+## 2026-12-16 — 999.md v2: дві версії (RO, RU)
+- Дві окремі версії оголошення:
+  - `production/999md/ro/` — 13 фото з підписами RO, текст, docx;
+  - `production/999md/ru/` — 12 фото з підписами RU, без румунського банера; текст, docx.
+- Додано 5 фото: S-Class збоку, підсвітка салону S-Class, столик V-Class з логотипом, обидва авто ззаду (кадр «Комбо»), V-Class ззаду.
+- Умови пакетів:
+  - Пакет «Весілля» 300 € — S або V, ціна однакова;
+  - дорога додому й простий декор включені;
+  - +50 €/год.
+- Публікує Софія. Завантаження на Drive — лише після погодження.

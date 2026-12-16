@@ -1,33 +1,26 @@
-import sys, re
+# Build one docx per language: python3 build_999_doc.py <lang> <md> <photos_dir> <out.docx>
+import sys, os, re
 from docx import Document
 from docx.shared import Cm, Pt
-MD, PH, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-caps = {
- '01_s-class_si_v-class.jpg': ('Copertă — Mașini pentru nuntă', 'S-Class pentru miri și V-Class pentru invitați, de la aceeași companie.'),
- '02_s-class_exterior.jpg': ('Mercedes-Benz S-Class', 'Mașina mirilor, până la 3 pasageri.'),
- '03_s-class_salon_spate.jpg': ('S-Class — locurile din spate', 'Piele premium, ecrane pentru pasageri, apă la bord.'),
- '04_s-class_salon_fata.jpg': ('S-Class — salonul', 'Liniște și confort în ziua nunții.'),
- '05_v-class_exterior.jpg': ('Mercedes-Benz V-Class', 'Până la 6 pasageri: părinți, nași, invitați.'),
- '06_v-class_salon.jpg': ('V-Class — salonul', 'Fotolii din piele, măsuță, USB, apă.'),
- '07_v-class_salon_lateral.jpg': ('V-Class — ușa glisantă', 'Urcare ușoară, loc pentru rochia de mireasă.'),
- '08_pachete_nunta.jpg': ('Pachetele', 'Pachet Nuntă 300 € și Nuntă Combo 600 €, până la 8 ore.'),
- '09_banner_es-trans.jpg': ('Banner ES TRANS', 'Mercedes-Benz cu șofer pentru nunți, evenimente și transfer VIP.'),
-}
-d = Document(); st = d.styles['Normal']; st.font.name = 'Arial'; st.font.size = Pt(11)
-d.add_heading('ES TRANS — anunț 999.md: mașini pentru nuntă', 0)
-d.add_paragraph('Structură: 1) fotografiile în ordinea de publicare; 2) textul anunțului în română și rusă; 3) note interne (nu se publică).')
-d.add_heading('1. Fotografii (prima = copertă)', 1)
-for i, (fn, (t, c)) in enumerate(caps.items(), 1):
-    d.add_heading(f'{i}. {t}', 2); d.add_picture(f'{PH}/{fn}', width=Cm(15)); d.add_paragraph(c); d.add_paragraph(f'Fișier: {fn}').runs[0].italic = True
-md = open(MD).read()
-body = md.split('---')
-for sec in body[1:]:
-    for line in sec.strip().splitlines():
-        if line.startswith('## '): d.add_heading(line[3:], 1)
-        elif line.startswith('**') and line.endswith('**'): d.add_heading(line.strip('*'), 3)
-        elif line.strip(): d.add_paragraph(re.sub(r'\*\*', '', line))
-head = body[0].strip().splitlines()[1:]
-d.add_heading('Câmpurile formularului 999.md', 1)
-for line in head:
-    if line.strip(): d.add_paragraph(re.sub(r'\*\*', '', line))
+lang, MD, PH, OUT = sys.argv[1:5]
+src = open(os.path.join(os.path.dirname(__file__), 'label_999_wedding.py')).read()
+ns = {}; exec(src[src.index('L=['):src.index('CARD=')], ns)
+cap = {n + '.jpg': tx[lang] for n, _, _, tx in ns['L']}
+cap['02_pachete.jpg'] = {'ro': ('Pachetele', 'Pachet Nuntă 300 € (S-Class sau V-Class) și Nuntă Combo 600 €'), 'ru': ('Пакеты', 'Пакет «Свадьба» 300 € (S-Class или V-Class) и «Свадьба Комбо» 600 €')}[lang]
+cap['13_banner_es-trans.jpg'] = ('Banner ES TRANS', 'Mercedes-Benz cu șofer pentru nunți, evenimente și transfer VIP')
+T = {'ro': ('Fotografii (în ordinea publicării, prima = copertă)', 'Fișier'), 'ru': ('Фото (в порядке публикации, первое = обложка)', 'Файл')}[lang]
+d = Document(); d.styles['Normal'].font.name = 'Arial'; d.styles['Normal'].font.size = Pt(11)
+lines = open(MD).read().splitlines()
+d.add_heading(lines[0].lstrip('# '), 0)
+i = 1
+while i < len(lines) and not lines[i].startswith('## '):
+    if lines[i].strip(): d.add_paragraph(lines[i])
+    i += 1
+for l in lines[i:]:
+    if l.startswith('## '): d.add_heading(l[3:], 1)
+    elif l.strip(): d.add_paragraph(l)
+d.add_heading(T[0], 1)
+for k, fn in enumerate(sorted(os.listdir(PH)), 1):
+    t, c = cap[fn]; d.add_heading(f'{k}. {t}', 2); d.add_picture(f'{PH}/{fn}', width=Cm(15)); d.add_paragraph(c)
+    p = d.add_paragraph(f'{T[1]}: {fn}'); p.runs[0].italic = True
 d.save(OUT)
