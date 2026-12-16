@@ -17,6 +17,8 @@ RAW = V.RAW; PH = V.PH; MU = '/home/user/footage/music/'; SC = '/home/user/foota
 W, H = 1080, 1920
 Y_CAND = [330, 470, 640, 820, 1000, 1100]           # text block top candidates (all inside the safe zone)
 
+_IDX = {l.split()[0]: f"/home/user/footage/raw/{l.split()[1]}/{l.split()[2]}" for l in open('/home/user/DirectorES/production/footage-index-2026-11-29.txt') if l.strip()}
+def X(n): return _IDX[f'{n:02d}']        # 29.11 family + Christmas shoot (stable clips only; shaky 01,27,28,32,44,45,55 never used)
 CTA_TXT = 'Трансфери Україна — Кишинів\nПишіть у Direct'
 # texts: (text, t0, t1|None, style)  style: 'hook' = big opener, 'body' = the line; every reel ends with CTA (owner 14.12)
 REELS = {
@@ -36,6 +38,20 @@ REELS = {
    shots=[(RAW+'C383.mp4', 0.7, 1.5), (RAW+'C385.mp4', 0.5, 1.2), (RAW+'C394.mp4', 0.5, 1.3),
           (RAW+'C388.mp4', 1.5, 2.4), (RAW+'C390.mp4', 2.0, 2.0), (PH+'IMG_7990.mov', 0.3, 3.0)],
    texts=[('Що я думаю, буду робити\nв дорозі до Кишинева:', 0.0, 3.3, 'hook'), ('Реальність:', 3.4, None, 'hook')]),
+ # ---- Christmas batch (owner 16.12, refs: storytelling / car details / logo + headline) ----
+ 'X1_dodomu_na_svyata': dict(music=(MU+'mixkit_866_Christmas-Stars.mp3', 0.5),
+   shots=[(X(5), 2.0, 2.0), (X(13), 9.2, 1.9), (X(37), 0.2, 2.0), (X(49), 5.0, 2.0), (X(51), 0.8, 1.8),
+          (X(60), 2.0, 1.9), (X(66), 4.2, 1.8), (X(76), 0.0, 2.6), (X(31), 0.4, 2.8)],
+   texts=[('Найкращі поїздки — ті,\nщо везуть додому на свята 🎄', 0.0, 3.6, 'hook'), ('Діти вже біля вікна', 3.7, 5.4, 'body', [1000, 820, 1100]),
+          ('Машина з бантом —\nпід дверима', 5.5, 8.6, 'body'), ('Усі разом, у теплі', 8.7, 12.0, 'body'), ('А вдома вже чекають ❤️', 12.1, None, 'body')]),
+ 'X2_svyatkova_mashyna': dict(music=(MU+'mixkit_862_Christmas-Gifts.mp3', 1.2), xf=0.12,
+   shots=[(X(67), 0.5, 1.1), (X(68), 0.4, 1.0), (X(42), 1.0, 1.0), (X(43), 2.0, 1.0), (X(46), 0.2, 1.0), (X(4), 1.0, 1.0),
+          (X(25), 2.0, 1.0), (X(29), 2.5, 1.1), (X(52), 1.0, 1.1), (X(31), 0.5, 2.8)],
+   texts=[('Цього року навіть\nмашина святкова 🎁', 0.0, 3.0, 'hook')]),
+ 'X3_yidemo_dodomu': dict(music=(MU+'mixkit_503_Christmas-Jazz.mp3', 6.0), logo_top=True,
+   shots=[(X(33), 1.0, 2.4), (X(35), 0.5, 2.0), (X(50), 1.2, 2.0), (X(53), 0.5, 2.0), (X(75), 0.0, 2.2), (X(77), 8.0, 2.2), (X(31), 0.4, 2.6)],
+   texts=[('Їдемо додому\nна свята 🎄', 0.0, 2.3, 'hook'), ('Заберемо\nвід дверей', 2.4, 3.9, 'hook'),
+          ('У теплому салоні —\nтільки ваші', 4.0, 5.6, 'hook'), ('І довеземо\nдо рідних ❤️', 7.5, None, 'hook', [1100, 1000, 470, 640])]),
 }
 CTA_DUR = 2.2
 
@@ -48,13 +64,13 @@ def text_png(text, path, y, style='body'):
     dt, ds = ImageDraw.Draw(txt), ImageDraw.Draw(sh)
     for k, l in enumerate(text.split('\n')):
         emo = None
-        for e in ['💄', '😌', '🖤']:
-            if l.endswith(' '+e): emo, l = e, l[:-2]
+        for e in ['💄', '😌', '🖤', '🎄', '🎁', '❤️']:
+            if l.endswith(' '+e): emo, l = e, l[:-(len(e)+1)]
         lw = T.tracked_width(l, f) + ((88 if big else 70) if emo else 0); x = (W-lw)/2; yy = y+k*lh
         T.draw_tracked(ds, (x, yy+3), l, f, (0, 0, 0, 200)); T.draw_tracked(dt, (x, yy), l, f, T.WHITE)
         if emo:
             es = 70 if big else 56; ei = B.emoji_img(emo, es); txt.alpha_composite(ei, (int(x+lw-es-4), int(yy+6)))
-    s1 = sh.filter(ImageFilter.GaussianBlur(10 if big else 5)); img = Image.alpha_composite(Image.alpha_composite(img, s1), s1 if big else Image.new('RGBA', img.size)); Image.alpha_composite(img, txt).save(path)
+    s1 = sh.filter(ImageFilter.GaussianBlur(10 if big else 7)); s2 = sh.filter(ImageFilter.GaussianBlur(3)); img = Image.alpha_composite(Image.alpha_composite(Image.alpha_composite(img, s1), s1), s2); Image.alpha_composite(img, txt).save(path)
     n = len(text.split('\n')); return (T.X0-20, y-20, W-T.X0+20, y+n*lh+20)
 
 def lockup_png(path, y=1110):
@@ -86,16 +102,18 @@ def build(name):
     # soft 0.25 s cross-dissolves only between shots
     lab = 's0'; acc = shots[0][2]
     for k in range(1, len(shots)):
-        f.append(f"[{lab}][s{k}]xfade=transition=fade:duration=0.25:offset={acc-0.25:.3f}[x{k}]"); lab = f'x{k}'; acc += shots[k][2]-0.25
+        xf = cfg.get('xf', 0.25)
+        f.append(f"[{lab}][s{k}]xfade=transition=fade:duration={xf}:offset={acc-xf:.3f}[x{k}]"); lab = f'x{k}'; acc += shots[k][2]-xf
     tot = acc
     f.append(f'[{lab}]null[bg]')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(f), '-map', '[bg]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', tmp+'bg.mp4'], check=True)
     # place every text where no head is (verified every 0.1 s on the real background)
     ovs, report = [], []
-    for i, (txt, t0, t1, st) in enumerate(cfg['texts']):
+    for i, tt in enumerate(cfg['texts']):
+        txt, t0, t1, st = tt[:4]; ycand = tt[4] if len(tt) > 4 else None
         t1 = tot-CTA_DUR if t1 is None else t1
         best = None
-        for y in Y_CAND:
+        for y in (ycand or ([c for c in Y_CAND if c >= 470] if cfg.get('logo_top') else Y_CAND)):
             r = text_png(txt, f'{tmp}t{i}.png', y, st)
             bad = FS.verify(tmp+'bg.mp4', [(t0, t1, r)], tot, W, H, step=0.1)
             if not bad: best = (y, r, 0); break
@@ -107,6 +125,9 @@ def build(name):
         if lock_bad is None or len(bad) < len(lock_bad[1]): lock_bad = (y, bad)
         if not bad: break
     cta_png(tmp+'lock.png', lock_bad[0]); lock_bad = lock_bad[1]; ovs.append((tmp+'lock.png', tot-CTA_DUR, tot))
+    if cfg.get('logo_top'):                                        # small ES lockup on top for the whole reel (ref 3), never on a head
+        lt = lockup_png(tmp+'logotop.png', 300); bad = FS.verify(tmp+'bg.mp4', [(0, tot-CTA_DUR, lt)], tot, W, H, step=0.1)
+        report.append(('logo_top', 300, len(bad))); ovs.append((tmp+'logotop.png', 0, tot-CTA_DUR))
     ins2 = ['-i', tmp+'bg.mp4']; g = []; last = '0:v'
     for j, (p, a, b) in enumerate(ovs):
         ins2 += ['-loop', '1', '-t', f'{b-a+0.05:.2f}', '-i', p]; n = j+1
