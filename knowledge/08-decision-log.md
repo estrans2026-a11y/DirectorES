@@ -174,3 +174,27 @@
 - **Немає фото:** водія з табличкою в аеропорту, водія з валізами, USB-зарядки крупно.
 | 2026-12-14 | Правило власника: без дозволу НІЧОГО не завантажувати на Drive, нічого не видаляти; ревізії — у чат. Кожен ролик — з хуком і CTA; підписи — з телефоном і 2–4 хештегами малими. Рілси v2: R1 + кадри руху, R2 без розтягування, R3 на нічному S-Class (Summer b-roll2 C0153/54/57/62), R4 + CTA | Власник | knowledge/13-video-ad-rules.md | — |
 | 2026-12-14 | Сторіз UA «Дорога до Кишинева» (6 шт., версії 11.12) повернуто в Drive-папку «Stories — дорога до Кишинева (2026-12-08)» за дозволом власника («yes») — папка була порожня | Власник | assets/stories-2026-12-08-kyshyniv | https://drive.google.com/drive/folders/1fQXCatWgVefI0hN5UHsy8feDVybXM8UR |
+
+## 2026-12-16 — Anunț 999.md: mașini pentru nuntă (draft)
+- Pachet pregătit după modelul myevent: `production/999md/`. Conține:
+  - 9 foto 1600×1200 cu etichete RO: copertă «Mașini pentru nuntă» și o imagine cu pachetele 300 € / 600 €;
+  - textul anunțului RO + RU;
+  - un docx.
+- Prețuri în EUR, ca pe myevent:
+  - Pachet Nuntă 300 €, Nuntă Combo 600 €;
+  - max. 8 ore, +50 €/oră.
+- ⚠️ Pe site ora suplimentară e +$60. De confirmat moneda și suma pentru 999.md.
+- Publicarea pe 999.md o face Sofia (nu avem acces la 999.md). Încărcarea pe Drive — doar după aprobare.
+
+## 2026-12-16 — 999.md v2: дві версії (RO, RU)
+- Дві окремі версії оголошення:
+  - `production/999md/ro/` — 13 фото з підписами RO, текст, docx;
+  - `production/999md/ru/` — 12 фото з підписами RU, без румунського банера; текст, docx.
+- Додано 5 фото: S-Class збоку, підсвітка салону S-Class, столик V-Class з логотипом, обидва авто ззаду (кадр «Комбо»), V-Class ззаду.
+- Умови пакетів:
+  - Пакет «Весілля» 300 € — S або V, ціна однакова;
+  - дорога додому й простий декор включені;
+  - +50 €/год.
+- Публікує Софія. Завантаження на Drive — лише після погодження.
+| 2026-12-16 | Грудневий рекламний бюджет більший за попередні місяці (~$20/день) — ок; ліміт $300 на груд.+січ. скасовано. Бюджет на січень — уточнити | Софія | 04 | reports/2026-12-16-ads-review.md |
+| 2026-12-16 | Одеська обл. виключена з UA-таргету свідомо (короткі дешеві поїздки). «NEW синя» — тест таргетолога проти банерної сліпоти (не спрацював). Грудень: 1 бронювання Passat $250, 26.12 Кишинів → Ізмаїл | Софія | 04 | reports/2026-12-16-ads-review.md |
