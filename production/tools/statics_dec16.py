@@ -34,8 +34,12 @@ def meta(top, l, r):
     return f'<div class="meta sh" style="top:{top}px"><span class="cap">{l}</span><span class="cap">{r}</span></div>'
 def foot(cta):
     return f'<div class="foot"><span class="cap" style="color:rgba(246,244,242,.75)">{cta}</span><img src="{BR}symbol-light-2026-12-07.png" style="height:42px"></div>'
+import re
+_NB = re.compile(r'(?<=[\s>«(])(в|у|з|із|зі|до|на|за|від|по|під|над|без|для|про|через|біля|о|об|при|між|й|і|та|а|але|чи|ні|не|що|як|щоб|—) ', re.I)
+def nb(html):  # brand rule: prepositions/conjunctions never end a line
+    return _NB.sub(lambda m: m.group(1) + '\u00a0', html)
 def page(name, body):
-    open(f'{OUT}/html/{name}.html', 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>')
+    open(f'{OUT}/html/{name}.html', 'w').write(nb(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>'))
 
 PRICE = 'від $500 · залежно від міста'
 
