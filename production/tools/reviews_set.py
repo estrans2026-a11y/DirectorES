@@ -64,9 +64,9 @@ C.append(('cover', 'B_0199.jpg', '50% 25%',
   f'<p class="t" style="font-size:104px;margin-top:26px">{nb("Що кажуть після поїздки")}</p>'
   f'<p class="l" style="margin-top:24px;max-width:780px">{nb("Справжні повідомлення наших клієнтів. Гортайте →")}</p></div>'))
 C.append(('kids', 'B_0194.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Кишинів → Київ</div><div style="margin-top:30px">{bubble("kids")}</div></div>'))
-C.append(('border', 'B_0205.jpg', '50% 50%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Швидко через кордон</div><div style="margin-top:30px">{bubble("border")}</div></div>'))
+C.append(('border', 'B_0154.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Швидко через кордон</div><div style="margin-top:30px">{bubble("border")}</div></div>'))
 C.append(('sleep', 'B_0157.jpg', '50% 55%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Можна поспати</div><div style="margin-top:30px">{bubble("sleep")}</div></div>'))
-C.append(('odesa', 'B_0196.jpg', '50% 70%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">До Одеси з родиною</div><div style="margin-top:30px">{bubble("odesa")}</div></div>'))
+C.append(('odesa', 'B_0153.jpg', '50% 65%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">До Одеси з родиною</div><div style="margin-top:30px">{bubble("odesa")}</div></div>'))
 C.append(('dovha-doroga', 'B_0202.jpg', '50% 20%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Довга дорога, спокійно</div><div style="margin-top:30px">{bubble("long_ex")}</div></div>'))
 C.append(('english', 'B_0204.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Гості з-за кордону</div><div style="margin-top:30px">{bubble("en")}</div></div>'))
 C.append(('tur', 'B_0197.jpg', '50% 75%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Тур Молдовою</div><div style="margin-top:30px">{bubble("es1", w=760, fs=40)}</div><div style="margin-top:22px">{bubble("es2", w=820, fs=40)}</div></div>'))
@@ -82,7 +82,7 @@ SFOOT = f'<div class="foot" style="left:64px;right:64px;top:1500px"><img src="fi
 S = []
 S.append(('dovha-doroga', 'B_0198.jpg', '50% 50%', f'<div style="position:absolute;left:64px;right:64px;top:270px"><div class="kicker">Ваші відгуки</div><div style="margin-top:30px">{bubble("long", w=952, fs=33)}</div></div>'))
 S.append(('english', 'B_0193.jpg', '40% 50%', f'<div style="position:absolute;left:64px;right:64px;top:300px"><div class="kicker">Гості з-за кордону</div><div style="margin-top:30px">{bubble("en", w=952, fs=44)}</div></div>'))
-S.append(('cta', 'B_0192.jpg', '50% 70%',
+S.append(('cta', 'B_0151.jpg', '50% 60%',
   '<div style="position:absolute;left:64px;right:64px;top:300px"><div class="kicker">Ваші відгуки</div>'
   f'<p class="t" style="font-size:112px;margin-top:26px">{nb("Наступний відгук — ваш")}</p>'
   f'<p class="l" style="margin-top:24px;max-width:860px">{nb("Напишіть у Direct дату й маршрут. Скажемо ціну і як краще поїхати.")}</p>'
