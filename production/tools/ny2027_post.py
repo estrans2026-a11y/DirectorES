@@ -4,10 +4,10 @@
 import base64, os, subprocess
 ROOT = '/home/user/DirectorES'
 W = '/home/user/footage/xmas/ny'
-OUT = f'{ROOT}/assets/post-2026-12-31-novyi-rik/ES_NY2027_post_4x5.jpg'
+OUT = f'{ROOT}/assets/post-2026-12-31-novyi-rik/ES_NY2027_post_4x5.jpg'  # final = variant A (owner 2026-12-30)
 ILLU = f'{ROOT}/assets/post-2026-12-31-novyi-rik/src_illustration_ai.jpg'
 MAN = f'{ROOT}/assets/brand/fonts/Manrope-VariableFont_wght.ttf'
-LOGO = f'{ROOT}/assets/brand/logo-full-dark.png'
+LOGO = f'{ROOT}/assets/brand/logo-lockup-dark-nodesc.png'  # dark lockup without descriptor (recoloured from logo-lockup-light-nodesc)
 S = 2; IW, IH = 912, 768
 # paper texture (2x): soft blotches + fine grain + fibres + rare warm flecks + light vignette, base between brand #F6F4F2 and #D6D0C4
 PW, PH = 1080*S, 1350*S
@@ -29,15 +29,15 @@ MASK = "data:image/png;base64," + base64.b64encode(open(f"{W}/mask.png", "rb").r
 BASE = f"""@font-face{{font-family:'Manrope';src:url('file://{MAN}');font-weight:200 800}}
 *{{margin:0;padding:0;box-sizing:border-box}}
 html,body{{width:1080px;height:1350px;overflow:hidden;background:#EEE9E1 url('file://{W}/paper.jpg') 0 0/1080px 1350px}}
-body{{font-family:'Manrope',sans-serif;color:#141417;position:relative;-webkit-font-smoothing:antialiased;font-feature-settings:'lnum' 1}}
-.logo{{position:absolute;left:50%;transform:translateX(-50%);top:80px;height:80px}}
+body{{font-family:'Manrope',sans-serif;color:rgba(20,20,23,.78);position:relative;-webkit-font-smoothing:antialiased;font-feature-settings:'lnum' 1}}
+.logo{{position:absolute;left:50%;transform:translateX(-50%);top:92px;height:60px}}
 .illu{{position:absolute;left:84px;top:204px;width:{IW}px;height:{IH}px;object-fit:cover;object-position:50% 62%;
   -webkit-mask-image:url('{MASK}');-webkit-mask-size:100% 100%}}
 .blk{{position:absolute;left:84px;right:84px;top:1014px;bottom:84px}}
 """
 # Text lockups (variants for owner's choice). Ukrainian only; Manrope only.
 V = {
- 'A': (""".row{display:flex;align-items:center;gap:28px} .row i{flex:1;height:1.5px;background:#141417;opacity:.55}
+ 'A': (""".row{display:flex;align-items:center;gap:28px} .row i{flex:1;height:1.5px;background:rgba(20,20,23,.45)}
 .row span{font-size:28px;font-weight:600;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;white-space:nowrap}
 .yr{text-align:center;font-size:196px;font-weight:200;letter-spacing:-.01em;line-height:.9;margin-top:22px}""",
        '<div class="blk"><div class="row"><i></i><span>З&nbsp;Новим роком</span><i></i></div><p class="yr">2027</p></div>'),
@@ -60,11 +60,11 @@ await p.goto('file://' + process.argv[3]); await p.evaluate(() => document.fonts
 await p.screenshot({ path: process.argv[4] }); await b.close(); })();""")
 pw = subprocess.run(['node', '-e', "console.log(require.resolve('playwright'))"], capture_output=True, text=True).stdout.strip()
 import sys
-for k in (sys.argv[1:] or V):
+for k in (sys.argv[1:] or ['A']):
     extra, body = V[k]
     open(f'{W}/post_{k}.html', 'w').write(f'<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>{BASE}{extra}</style></head><body>'
         f'<img class="logo" src="file://{LOGO}"><img class="illu" src="file://{ILLU}">{body}</body></html>')
     subprocess.run(['node', js, pw, f'{W}/post_{k}.html', f'{W}/post_{k}.png'], check=True)
-    out = OUT.replace('.jpg', f'_{k}.jpg')
+    out = OUT if k == 'A' else OUT.replace('.jpg', f'_{k}.jpg')
     subprocess.run(['convert', f'{W}/post_{k}.png', '-filter', 'Lanczos', '-resize', '1080x1350', '-sampling-factor', '4:4:4', '-quality', '95', out], check=True)
     print(out)
