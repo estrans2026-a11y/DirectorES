@@ -1,4 +1,4 @@
-"""Відгуки клієнтів: карусель 4:5 (6 слайдів) + сторіз 9:16 (3 шт.). Стиль за референсом власника (2026-12-30):
+"""Відгуки клієнтів: карусель 4:5 (9 слайдів, 04 і 09 — відео) + сторіз 9:16 (3 шт.). Стиль за референсом власника (2026-12-30):
 темне фото авто на весь кадр, «бульбашки» повідомлень, підпис ES TRANS. Відгуки UA і RU — дослівно (власник: RU не перекладати); EN/ES — переклад українською з позначкою.
 Render: python3 reviews_set.py"""
 import json, os, re, subprocess
@@ -14,7 +14,8 @@ SYM = f'{ROOT}/assets/brand/symbol-light-2026-12-07.png'
 
 def nb(t):  # no hanging short words: glue 1–2-letter words and «і/й/та/що» to the next word
     t = re.sub(r'(?<![\w’\'])(\w{1,2}|та|що|не|на|до|за|по|від)\s+', lambda m: m.group(1) + '&nbsp;', t)
-    return re.sub(r'\s+(?=[\U0001F300-\U0001FAFF\u2600-\u27BF\u2764])', '&nbsp;', t)  # emoji never alone on a line
+    t = re.sub(r'\s+(?=[\U0001F300-\U0001FAFF\u2600-\u27BF\u2764])', '&nbsp;', t)  # emoji never alone on a line
+    return re.sub(r'\s+(\S+)$', r'&nbsp;\1', t)  # last word never alone on the last line
 
 R = {
  'kids':  dict(t='Наша поїздка з Кишинева до Києва пройшла чудово! Водій погодився поїхати на кордон, який обрали ми, мав надзвичайне терпіння з нашими дітьми 😅 дякуємо вам за професіоналізм!', time='13:48'),
@@ -49,11 +50,18 @@ box-shadow:0 18px 50px rgba(0,0,0,.35)}}
 .note{{margin-top:14px;font-size:22px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(246,244,242,.6)}}
 .foot{{position:absolute;display:flex;justify-content:space-between;align-items:center}}
 .foot img{{height:44px}} .foot span{{font-size:22px;font-weight:600;letter-spacing:.2em;color:rgba(246,244,242,.6)}}
+.box{{background:rgba(0,0,0,.38);border-radius:40px;padding:40px 36px 44px}}
 .pill{{display:inline-block;margin-top:34px;background:#D6D0C4;color:#141417;font-weight:700;font-size:32px;padding:20px 38px;border-radius:999px}}
 """
-def page(W, H, bgfile, pos, body, foot):
-    return (f'<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>{css(W,H)}</style></head><body>'
-            f'<img class="bg" src="file://{BG}/{bgfile}" style="object-position:{pos}"><div class="shade"></div>{body}{foot}</body></html>')
+def page(W, H, bgfile, pos, body, foot, video=False):
+    bg = '' if video else f'<img class="bg" src="file://{BG}/{bgfile}" style="object-position:{pos}">'
+    extra = '<style>html,body{background:transparent}</style>' if video else ''
+    body = body.replace('<div style="position:absolute;', '<div class="box" style="position:absolute;', 1)
+    return (f'<!doctype html><html lang="uk"><head><meta charset="utf-8"><style>{css(W,H)}</style>{extra}</head><body>'
+            f'{bg}<div class="shade"></div>{body}{foot}</body></html>')
+
+# video slides: key -> (source clip, start s, duration s). Footage: Drive (owner's own clips), local copy in /home/user/footage/vid
+VID = {'sleep': ('/home/user/footage/vid/IMG_7990.MOV', 0.0, 4.2), 'cta': ('/home/user/footage/vid/C0092.MP4', 2.2, 7.3)}
 
 # ---------- carousel 1080x1350 (margins 84) ----------
 CW, CH, N = 1080, 1350, 9
@@ -90,19 +98,31 @@ S.append(('cta', 'B_0151.jpg', '50% 60%',
 
 pages = []
 for i, (k, b, pos, body) in enumerate(C):
-    h = f'{WORK}/c{i+1:02d}.html'; open(h, 'w').write(page(CW, CH, b, pos, body, cfoot(i + 1)))
-    pages.append((h, f'{WORK}/c{i+1:02d}.png', CW, CH, f'{OUT_C}/{i+1:02d}_{k}.jpg'))
+    h = f'{WORK}/c{i+1:02d}.html'; open(h, 'w').write(page(CW, CH, b, pos, body, cfoot(i + 1), video=k in VID))
+    pages.append((h, f'{WORK}/c{i+1:02d}.png', CW, CH, f'{OUT_C}/{i+1:02d}_{k}.' + ('mp4' if k in VID else 'jpg'), k))
 for i, (k, b, pos, body) in enumerate(S):
     h = f'{WORK}/s{i+1:02d}.html'; open(h, 'w').write(page(SW, SH, b, pos, body, SFOOT))
-    pages.append((h, f'{WORK}/s{i+1:02d}.png', SW, SH, f'{OUT_S}/{i+1:02d}_{k}.jpg'))
+    pages.append((h, f'{WORK}/s{i+1:02d}.png', SW, SH, f'{OUT_S}/{i+1:02d}_{k}.jpg', None))
 js = f'{WORK}/shoot.js'
 open(js, 'w').write("""const { chromium } = require(process.argv[2]); const jobs = JSON.parse(process.argv[3]);
 (async () => { const b = await chromium.launch();
 for (const [html, png, w, h] of jobs) { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
-await p.goto('file://' + html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); await p.screenshot({ path: png }); await p.close(); }
+await p.goto('file://' + html); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); await p.screenshot({ path: png, omitBackground: true }); await p.close(); }
 await b.close(); })();""")
 pw = subprocess.run(['node', '-e', "console.log(require.resolve('playwright'))"], capture_output=True, text=True).stdout.strip()
 subprocess.run(['node', js, pw, json.dumps([p[:4] for p in pages])], check=True)
-for _, png, w, h, out in pages:
-    subprocess.run(['convert', png, '-filter', 'Lanczos', '-resize', f'{w}x{h}', '-sampling-factor', '4:4:4', '-quality', '95', out], check=True)
+for _, png, w, h, out, k in pages:
+    if out.endswith('.mp4'):
+        src, ss, dur = VID[k]
+        # crop to 4:5, natural grade matching photo slides (brightness .62, saturation .85, contrast 1.05), overlay text layer
+        vf = (f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps=30,"
+              f"colorchannelmixer=rr=.62:gg=.62:bb=.62,eq=saturation=.85:contrast=1.05[v];"
+              f"[1:v]scale={w}:{h}:flags=lanczos[o];[v][o]overlay=0:0,format=yuv420p")
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(dur), '-i', src, '-loop', '1', '-i', png,
+                        '-filter_complex', vf, '-t', str(dur), '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17',
+                        '-profile:v', 'high', '-movflags', '+faststart', out], check=True)
+        stale = out[:-4] + '.jpg'
+        if os.path.exists(stale): os.remove(stale)
+    else:
+        subprocess.run(['convert', png, '-background', '#000', '-flatten', '-filter', 'Lanczos', '-resize', f'{w}x{h}', '-sampling-factor', '4:4:4', '-quality', '95', out], check=True)
 print('done')
