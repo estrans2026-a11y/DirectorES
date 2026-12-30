@@ -68,8 +68,8 @@ C.append(('border', 'B_0154.jpg', '50% 60%', f'<div style="position:absolute;lef
 C.append(('sleep', 'B_0157.jpg', '50% 55%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Можна поспати</div><div style="margin-top:30px">{bubble("sleep")}</div></div>'))
 C.append(('odesa', 'B_0153.jpg', '50% 65%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">До Одеси з родиною</div><div style="margin-top:30px">{bubble("odesa")}</div></div>'))
 C.append(('dovha-doroga', 'B_0202.jpg', '50% 20%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Довга дорога, спокійно</div><div style="margin-top:30px">{bubble("long_ex")}</div></div>'))
-C.append(('english', 'B_0204.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Гості з-за кордону</div><div style="margin-top:30px">{bubble("en")}</div></div>'))
-C.append(('tur', 'B_0197.jpg', '50% 75%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Тур Молдовою</div><div style="margin-top:30px">{bubble("es1", w=760, fs=40)}</div><div style="margin-top:22px">{bubble("es2", w=820, fs=40)}</div></div>'))
+C.append(('english', 'B_0152.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Гості з-за кордону</div><div style="margin-top:30px">{bubble("en")}</div></div>'))
+C.append(('tur', 'B_0159.jpg', '50% 70%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Тур Молдовою</div><div style="margin-top:30px">{bubble("es1", w=760, fs=40)}</div><div style="margin-top:22px">{bubble("es2", w=820, fs=40)}</div></div>'))
 C.append(('cta', 'B_0190.jpg', '50% 40%',
   '<div style="position:absolute;left:84px;right:84px;top:130px">'
   f'<p class="t" style="font-size:96px">{nb("Наступний відгук — ваш")}</p>'
