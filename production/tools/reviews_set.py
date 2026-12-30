@@ -22,6 +22,9 @@ R = {
  'sleep': dict(t='Доброго дня! Аж зараз відіспалась після поїздки, хочу подякувати вам. Все було дуже швидко і організовано, рекомендую 🫶', time='16:13'),
  'odesa': dict(t='Дякуємо за максимально швидкий трансфер до Одеси. Водій уважний і людяний, ми з родиною залишилися дуже задоволені 😊', time='14:43', note='переклад з російської'),
  'long':  dict(t='Добрий вечір, так 😊 Дякуємо вам за трансфер ❤️ Усе пройшло просто супер! Окрема подяка водієві за уважне, ввічливе й людяне ставлення. Дуже приємно, коли до пасажирів ставляться з такою турботою й повагою. Поїздка минула швидко, максимально комфортно й спокійно, попри досить довгу дорогу. Залишилися тільки найкращі враження! Обов’язково звертатимемося до вас ще й із задоволенням рекомендуватимемо знайомим. Дякуємо вам за ваш сервіс і професіоналізм! 🥰', time='15:50', note='переклад з російської'),
+ 'long_ex': dict(t='…Окрема подяка водієві за уважне, ввічливе й людяне ставлення. Поїздка минула швидко, максимально комфортно й спокійно, попри досить довгу дорогу…', time='15:50', note='уривок, переклад з російської'),
+ 'es1':   dict(t='Чудовий водій-гід. Фантастичний тур 👍😘🎄🎄🎄', time='17:47', note='переклад з іспанської'),
+ 'es2':   dict(t='Сьогоднішня екскурсія пройшла дуже добре, нам дуже сподобалось 👍😘🎄', time='17:50', note='переклад з іспанської'),
  'en':    dict(t='Дякую за трансфер! Водій добре говорить англійською і зміг порадити, що подивитися в Кишиневі. Дуже вдячні', time='14:45', note='переклад з англійської'),
 }
 def bubble(key, w=912, fs=42):
@@ -53,7 +56,7 @@ def page(W, H, bgfile, pos, body, foot):
             f'<img class="bg" src="file://{BG}/{bgfile}" style="object-position:{pos}"><div class="shade"></div>{body}{foot}</body></html>')
 
 # ---------- carousel 1080x1350 (margins 84) ----------
-CW, CH, N = 1080, 1350, 6
+CW, CH, N = 1080, 1350, 9
 def cfoot(i): return f'<div class="foot" style="left:84px;right:84px;bottom:70px"><img src="file://{LOGO}"><span>{i:02d} / {N:02d}</span></div>'
 C = []
 C.append(('cover', 'B_0199.jpg', '50% 25%',
@@ -63,9 +66,12 @@ C.append(('cover', 'B_0199.jpg', '50% 25%',
 C.append(('kids', 'B_0194.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Кишинів → Київ</div><div style="margin-top:30px">{bubble("kids")}</div></div>'))
 C.append(('border', 'B_0205.jpg', '50% 50%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Швидко через кордон</div><div style="margin-top:30px">{bubble("border")}</div></div>'))
 C.append(('sleep', 'B_0157.jpg', '50% 55%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Можна поспати</div><div style="margin-top:30px">{bubble("sleep")}</div></div>'))
-C.append(('odesa', 'B_0187.jpg', '50% 50%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">До Одеси з родиною</div><div style="margin-top:30px">{bubble("odesa")}</div></div>'))
-C.append(('cta', 'B_0203.jpg', '60% 60%',
-  '<div style="position:absolute;left:84px;right:84px;top:110px">'
+C.append(('odesa', 'B_0196.jpg', '50% 70%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">До Одеси з родиною</div><div style="margin-top:30px">{bubble("odesa")}</div></div>'))
+C.append(('dovha-doroga', 'B_0202.jpg', '50% 20%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Довга дорога, спокійно</div><div style="margin-top:30px">{bubble("long_ex")}</div></div>'))
+C.append(('english', 'B_0204.jpg', '50% 60%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Гості з-за кордону</div><div style="margin-top:30px">{bubble("en")}</div></div>'))
+C.append(('tur', 'B_0197.jpg', '50% 75%', f'<div style="position:absolute;left:84px;right:84px;top:130px"><div class="kicker">Тур Молдовою</div><div style="margin-top:30px">{bubble("es1", w=760, fs=40)}</div><div style="margin-top:22px">{bubble("es2", w=820, fs=40)}</div></div>'))
+C.append(('cta', 'B_0190.jpg', '50% 40%',
+  '<div style="position:absolute;left:84px;right:84px;top:130px">'
   f'<p class="t" style="font-size:96px">{nb("Наступний відгук — ваш")}</p>'
   f'<p class="l" style="margin-top:22px;max-width:820px">{nb("Напишіть у Direct дату й маршрут. Скажемо ціну і як краще поїхати.")}</p>'
   '<span class="pill">Написати в Direct</span></div>'))
